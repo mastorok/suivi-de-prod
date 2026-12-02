@@ -92,6 +92,7 @@ svg { flex: none; }
 .tools { display: grid; gap: 12px; }
 .add { display: flex; gap: 8px; }
 .add input { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 520px) { .add { flex-wrap: wrap; } .add input { flex-basis: 100%; } .add .btn { flex: 1 1 0; } }
 .input, .add input, .search { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; color: var(--ink); width: 100%; }
 .input:focus, .add input:focus, .search:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
 .btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; white-space: nowrap; }
@@ -678,14 +679,20 @@ textarea.input { resize: vertical; line-height: 1.5; }
       var ids = (p.task.images || []).map(function (x) { return x.id; }).concat(fresh.current);
       p.onDelete(t, uniq(ids));
     }
-    var footer = html`
+    /* En création, fermer par erreur (Échap, clic à côté, croix) ne jette rien : ça arme seulement l'annulation. */
+    function askCancel() { if (!armed) { setArmed(true); p.toast('Touche « Confirmer l’annulation » pour abandonner cette tâche.'); } }
+    var footer = p.isNew ? html`
+      <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) close(); else setArmed(true); }}>${armed ? 'Confirmer l’annulation' : 'Annuler'}</button>
+      ${armed ? html`<button type="button" class="linkbtn" onClick=${function () { setArmed(false); }}>Continuer</button>` : null}
+      <span class="sp"></span>
+      <button type="button" class="btn primary" onClick=${save}>Créer la tâche</button>` : html`
       <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) del(); else setArmed(true); }}>${armed ? 'Confirmer la suppression' : 'Supprimer'}</button>
       <span class="sp"></span>
       <button type="button" class="btn" onClick=${close}>Annuler</button>
       <button type="button" class="btn primary" onClick=${save}>Enregistrer</button>`;
-    var head = html`<span class="key">${keyOf(p.project, t)}</span><b>Tâche</b>`;
-    return html`<${Sheet} head=${head} label="Modifier la tâche" onClose=${zoom ? function () {} : close} onPaste=${onPaste} footer=${footer}>
-      <label class="f"><span>Titre</span><textarea id="ed-title" class="input" rows="2" value=${t.title || ''} onChange=${function (e) { set('title', e.target.value); }}></textarea></label>
+    var head = html`<span class="key">${keyOf(p.project, t)}</span><b>${p.isNew ? 'Nouvelle tâche' : 'Tâche'}</b>`;
+    return html`<${Sheet} head=${head} label=${p.isNew ? 'Créer une tâche' : 'Modifier la tâche'} onClose=${zoom ? function () {} : p.isNew ? askCancel : close} onPaste=${onPaste} footer=${footer}>
+      <label class="f"><span>Titre</span><textarea id="ed-title" class="input" rows="2" autoFocus=${!!p.isNew} placeholder="Ce qu’il faut faire" value=${t.title || ''} onChange=${function (e) { set('title', e.target.value); }}></textarea></label>
       <div class="f"><span>Statut</span><div class="stpick">
         ${p.statuses.map(function (st) { return html`<button key=${st.key} type="button" class="stopt" style=${{ '--c': st.color }} aria-pressed=${t.status === st.key ? 'true' : 'false'} onClick=${function () { set('status', st.key); }}><i class="dot"></i>${st.label}</button>`; })}
       </div></div>
@@ -839,6 +846,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     var e2 = useState(false), showSettings = e2[0], setShowSettings = e2[1];
     var e3 = useState(false), showNew = e3[0], setShowNew = e3[1];
     var e4 = useState(''), draft = e4[0], setDraft = e4[1];
+    var e5 = useState(false), editNew = e5[0], setEditNew = e5[1];
     var tt = useState(null), toast = tt[0], setToast = tt[1];
     var toastTimer = useRef(null);
     function say(msg, err) { setToast({ msg: msg, err: !!err }); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(function () { setToast(null); }, err ? 4200 : 2400); }
@@ -909,7 +917,17 @@ textarea.input { resize: vertical; line-height: 1.5; }
     }
     function setStatus(t, v) { if (t.status !== v) guard(function () { return S.api.saveTask(Object.assign({}, t, { status: v })); }); }
     function dropImages(ids) { (ids || []).forEach(function (id) { S.api.deleteImage(id); }); }
-    async function saveEdit(t, removed) { if (await guard(function () { return S.api.saveTask(t); }, 'Tâche enregistrée')) { setEditing(null); dropImages(removed); } }
+    function openCreate() {
+      if (!project) return;
+      setEditNew(true);
+      setEditing({ id: uid('t'), projectId: pid, num: nextNum(), title: draft.trim(), status: ui.st.length === 1 ? ui.st[0] : firstOpen(), category: ui.cat.length === 1 ? ui.cat[0] : '', step: ui.step.length === 1 ? ui.step[0] : '', priority: 2, notes: '', images: [], order: nextOrder(), createdAt: nowIso() });
+    }
+    function closeEditor() { setEditing(null); setEditNew(false); }
+    async function saveEdit(t, removed) {
+      var isNew = editNew;
+      if (isNew) t = Object.assign({}, t, { num: nextNum(), order: nextOrder(), createdAt: nowIso() });
+      if (await guard(function () { return S.api.saveTask(t); }, isNew ? keyOf(project, t) + ' créée' : 'Tâche enregistrée')) { if (isNew) setDraft(''); closeEditor(); dropImages(removed); }
+    }
     async function deleteTask(t, ids) { if (await guard(function () { return S.api.deleteTask(t.id); }, keyOf(project, t) + ' supprimée')) { setEditing(null); dropImages(ids); } }
     async function createProject(name, key) {
       var p = { id: uid('p'), name: name, key: key, order: projects.length, createdAt: nowIso() };
@@ -964,7 +982,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
     var tools = html`<section class="tools">
       <form class="add" onSubmit=${quickAdd}>
         <input id="quick-add" value=${draft} onChange=${function (e) { setDraft(e.target.value); }} placeholder=${'Nouvelle tâche dans ' + project.name + '…'} aria-label="Nouvelle tâche" autoComplete="off" />
-        <button class="btn primary" type="submit" disabled=${!draft.trim()}>Ajouter</button>
+        <button class="btn" type="submit" disabled=${!draft.trim()} title="Ajoute la tâche avec les réglages par défaut">Ajouter</button>
+        <button class="btn primary" type="button" onClick=${openCreate}>Créer une tâche</button>
       </form>
       <div class="chips stchips" role="group" aria-label="Filtrer par statut">
         ${statuses.map(function (s) { var on = ui.st.indexOf(s.key) >= 0; return html`<button key=${s.key} type="button" class="chip st" style=${{ '--c': s.color }} aria-pressed=${on ? 'true' : 'false'} onClick=${function () { patch({ st: toggle(ui.st, s.key) }); }}><i class="dot"></i>${s.label}<span class="n">${counts.st[s.key] || 0}</span></button>`; })}
@@ -1011,7 +1030,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
         ${tools}
         ${body}
       </main>
-      ${editing ? html`<${Editor} key=${editing.id} task=${editing} project=${project} statuses=${statuses} cats=${cats} steps=${steps} toast=${say} api=${S.api} canImages=${S.canImages} onSave=${saveEdit} onDelete=${deleteTask} onClose=${function () { setEditing(null); }} />` : null}
+      ${editing ? html`<${Editor} key=${editing.id} isNew=${editNew} task=${editing} project=${project} statuses=${statuses} cats=${cats} steps=${steps} toast=${say} api=${S.api} canImages=${S.canImages} onSave=${saveEdit} onDelete=${deleteTask} onClose=${closeEditor} />` : null}
       ${showSettings ? html`<${Settings} local=${S.local} api=${S.api} toast=${say} project=${project} statuses=${statuses} allTasks=${S.tasks} taskCount=${ptasks.length}
           saveProject=${function (p) { guard(function () { return S.api.saveProject(p); }, 'Projet mis à jour'); }}
           saveStatuses=${function (l) { guard(function () { return S.api.saveStatuses(l); }); }}
