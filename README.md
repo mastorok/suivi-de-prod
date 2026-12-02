@@ -26,7 +26,7 @@ A simple, clean production tracker in the spirit of Jira or Notion, packed into 
 2. Create your first project, then add tasks with the field at the top.
 3. On iPhone or iPad: in Safari, Share → *Add to Home Screen* to open it like an app.
 
-To see a filled-in example: open the page, click *Import a file* and pick [`docs/exemple.json`](docs/exemple.json).
+To see a filled-in example: open the page, click *Import a file* and pick [`docs/example.json`](docs/example.json).
 
 ## Where is my data?
 
