@@ -37,6 +37,11 @@
   --bg: #0e1015; --surface: #161920; --surface2: #1f232c; --ink: #e7e9ef; --mute: #9aa1b1; --line: #2a2e39;
   --focus: #8b97ff; --btn: #e7e9ef; --btn-ink: #11141a; --danger: #ff7a82;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.6); color-scheme: dark; }
+:root { --lmin: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lmin: .42; } }
+:root[data-theme="dark"] { --lmin: .42; }
+:root[data-pt="light"] { --lmin: 0; }
+:root[data-pt="dark"] { --lmin: .42; }
 :root { --sw-off: #c9cdd6; --sw-on: #34c759; --moon-on: #ffd84a; }
 
 .themesw { appearance: none; border: 0; background: none; padding: 4px 2px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: var(--mute); }
@@ -85,7 +90,7 @@ svg { flex: none; }
 .sum-line .pct { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
 .sum-line .txt { color: var(--mute); }
 .meter { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface2); gap: 2px; }
-.meter i { display: block; background: var(--c); min-width: 4px; }
+.meter i { display: block; background: var(--ce); min-width: 4px; }
 @media (prefers-reduced-motion: no-preference) { .meter i { transition: flex-grow .4s ease; } }
 
 /* quick add + filters */
@@ -113,7 +118,7 @@ svg { flex: none; }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .chip.st { letter-spacing: .04em; }
 .chip.st[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 24%, var(--surface)); border-color: var(--c); color: color-mix(in srgb, var(--c) 45%, var(--ink)); }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ce); flex: none; display: inline-block; }
 .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .row2 .search { flex: 1 1 200px; width: auto; min-width: 0; padding-block: 8px; }
 .sortsel { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; color: var(--mute); white-space: nowrap; }
@@ -122,9 +127,12 @@ svg { flex: none; }
 .more h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 
 /* task card: fluid outline in the status colour */
-.task { --c-soft: color-mix(in srgb, var(--c) 18%, var(--surface)); position: relative; border-radius: 14px; padding: 2px;
-  background: conic-gradient(from var(--a), var(--c) 0%, var(--c-soft) 24%, var(--c) 50%, var(--c-soft) 74%, var(--c) 100%);
-  box-shadow: 0 8px 22px -16px var(--c); }
+/* --ce : la couleur du statut, éclaircie juste assez en mode sombre pour qu'un statut très foncé (CANCELED) reste visible. */
+.task, .dot, .meter i { --ce: var(--c); }
+@supports (color: oklch(from red l c h)) { .task, .dot, .meter i { --ce: oklch(from var(--c) max(l, var(--lmin)) c h); } }
+.task { --c-soft: color-mix(in srgb, var(--ce) 18%, var(--surface)); position: relative; border-radius: 14px; padding: 2px;
+  background: conic-gradient(from var(--a), var(--ce) 0%, var(--c-soft) 24%, var(--ce) 50%, var(--c-soft) 74%, var(--ce) 100%);
+  box-shadow: 0 8px 22px -16px var(--ce); }
 @media (prefers-reduced-motion: no-preference) { .task { animation: flow 16s linear infinite; } .task:nth-child(2n) { animation-duration: 19s; animation-direction: reverse; } }
 @keyframes flow { to { --a: 360deg; } }
 .task-in { background: var(--surface); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-width: 0; }
@@ -278,10 +286,10 @@ textarea.input { resize: vertical; line-height: 1.5; }
     { key: 'todo', label: 'TO DO', color: '#8fbfe8', kind: 'open' },
     { key: 'done', label: 'DONE', color: '#4cb877', kind: 'done' },
     { key: 'wnf', label: 'WILL NOT FIX', color: '#c79a82', kind: 'done' },
-    { key: 'canceled', label: 'CANCELED', color: '#8b0a14', kind: 'done' }
+    { key: 'canceled', label: 'CANCELED', color: '#2b0306', kind: 'done' }
   ];
   /* Teintes douces pour les futurs statuts, dans la même famille que les six de base. */
-  var PALETTE = ['#8fbfe8', '#f2c94c', '#a89bd1', '#4cb877', '#c79a82', '#8b0a14', '#6cc4c0', '#e79bb4', '#ec9a6a', '#7d8fd6', '#b5c46b', '#8d96a6', '#ff2433'];
+  var PALETTE = ['#8fbfe8', '#f2c94c', '#a89bd1', '#4cb877', '#c79a82', '#2b0306', '#8b0a14', '#6cc4c0', '#e79bb4', '#ec9a6a', '#7d8fd6', '#b5c46b', '#8d96a6', '#ff2433'];
   var PRIOS = [{ v: 1, label: 'Haute' }, { v: 2, label: 'Moyenne' }, { v: 3, label: 'Basse' }];
   var KINDS = [{ v: 'open', label: 'En cours' }, { v: 'done', label: 'Terminé' }, { v: 'closed', label: 'Écarté' }];
   var SORTS = [{ v: 'plan', label: 'Ordre du plan' }, { v: 'prio', label: 'Priorité' }, { v: 'status', label: 'Statut' }, { v: 'recent', label: 'Récentes' }];

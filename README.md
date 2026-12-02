@@ -1,49 +1,52 @@
 # Suivi de prod
 
-Un outil de suivi de production simple et épuré, dans l'esprit de Jira ou Notion, qui tient dans **une seule page HTML**. Pas de compte, pas de serveur, rien à installer : on ouvre la page et on suit ses tâches.
+A simple, clean production tracker in the spirit of Jira or Notion, packed into **a single HTML page**. No account, no server, nothing to install: open the page and track your tasks.
 
-![Vue liste](docs/apercu-liste.png)
+![List view](docs/apercu-liste.png)
 
-![Vue tableau, mode sombre](docs/apercu-tableau.png)
+![Board view, dark mode](docs/apercu-tableau.png)
 
-## Ce qu'il fait
+## Features
 
-- **Projets multiples** : chaque projet a son préfixe et ses tâches numérotées (`DICE-1`, `DICE-2`…).
-- **Statuts colorés** : RTK, NEED REVIEW, WIP, TO DO, DONE, WILL NOT FIX, CANCELED. Chaque tâche porte un contour animé à la couleur de son statut.
-- **Statuts personnalisables** : nom, couleur (palette ou roue des couleurs), ordre, et façon de compter dans la progression.
-- **Filtres combinables** : statut, catégorie, étape, priorité et recherche. Quatre tris : ordre du plan, priorité, statut, récentes.
-- **Deux vues** : liste, ou tableau avec une colonne par statut (cliquer-glisser pour défiler à la souris).
-- **Images** : colle une image dans la fiche d'une tâche ; la première apparaît en vignette.
-- **Barre d'avancement** du projet.
-- **Mode clair / sombre** avec l'interrupteur en haut à droite.
-- Pensé pour le téléphone autant que pour l'ordinateur.
+- **Multiple projects**: each project has its own prefix and numbered tasks (`GAME-1`, `GAME-2`…).
+- **Colour-coded statuses**: RTK, NEED REVIEW, WIP, TO DO, DONE, WILL NOT FIX, CANCELED. Each task has an animated outline in its status colour.
+- **Custom statuses**: name, colour (palette or colour wheel), order, and how each one counts towards progress.
+- **Combined filters**: status, category, stage, priority and search. Four sort orders: plan order, priority, status, recently updated.
+- **Two views**: a list, or a board with one column per status (click and drag to scroll with a mouse).
+- **Quick add or full form**: type a name and press *Ajouter*, or open *Créer une tâche* to fill in every field first.
+- **Images**: paste an image into a task; the first one shows as a thumbnail.
+- **Progress bar** for the whole project.
+- **Light / dark mode** with the switch in the top-right corner.
+- Built for phones as much as for desktop.
 
-## Utilisation
+The interface is in French for now.
 
-1. Télécharge `index.html` et ouvre-le dans ton navigateur, ou active **GitHub Pages** sur ton fork (Settings → Pages → branche `main`, dossier racine) pour l'avoir à une adresse web.
-2. Crée ton premier projet, puis ajoute des tâches avec le champ du haut.
-3. Sur iPhone ou iPad : dans Safari, Partager → « Sur l'écran d'accueil » pour l'ouvrir comme une app.
+## Getting started
 
-Pour voir un exemple rempli : ouvre la page, clique sur « Importer un fichier » et choisis [`docs/exemple.json`](docs/exemple.json).
+1. Download `index.html` and open it in your browser, or enable **GitHub Pages** on your fork (Settings → Pages → branch `main`, root folder) to get it at a web address.
+2. Create your first project, then add tasks with the field at the top.
+3. On iPhone or iPad: in Safari, Share → *Add to Home Screen* to open it like an app.
 
-## Où sont mes données ?
+To see a filled-in example: open the page, click *Importer un fichier* and pick [`docs/exemple.json`](docs/exemple.json).
 
-Tout reste **dans ton navigateur** (localStorage pour les tâches, IndexedDB pour les images). Rien n'est envoyé nulle part.
+## Where is my data?
 
-- Chaque navigateur et chaque appareil a sa propre copie.
-- Vider les données du site efface tes tâches : pense à **Réglages → Exporter tout** de temps en temps.
-- **Importer** ajoute les tâches d'un fichier exporté à celles déjà présentes. C'est aussi le moyen le plus simple de passer un tableau à quelqu'un.
+Everything stays **in your browser** (localStorage for tasks, IndexedDB for images). Nothing is sent anywhere.
 
-La page charge React et les polices depuis des CDN publics (jsDelivr, Google Fonts) ; il faut donc une connexion au premier chargement.
+- Each browser and each device keeps its own copy.
+- Clearing the site's data deletes your tasks, so use **Réglages → Exporter tout** from time to time.
+- **Importer** adds the tasks from an exported file to the ones already there. It is also the easiest way to hand a board to someone else.
 
-## Personnaliser
+The page loads React and its fonts from public CDNs (jsDelivr, Google Fonts), so it needs a connection the first time it loads.
 
-Tout est dans `index.html` :
+## Customising
 
-- les statuts par défaut : `DEFAULT_STATUSES` ;
-- la palette proposée pour les nouveaux statuts : `PALETTE` ;
-- les couleurs de l'interface : les variables CSS du bloc `:root` en haut du fichier.
+Everything lives in `index.html`:
 
-## Licence
+- default statuses: `DEFAULT_STATUSES`;
+- the palette offered for new statuses: `PALETTE`;
+- interface colours: the CSS variables in the `:root` block at the top of the file.
 
-MIT, voir [LICENSE](LICENSE).
+## License
+
+MIT, see [LICENSE](LICENSE).
