@@ -11,9 +11,10 @@ A simple, clean production tracker in the spirit of Jira or Notion, packed into 
 - **Multiple projects**: each project has its own prefix and numbered tasks (`GAME-1`, `GAME-2`…).
 - **Colour-coded statuses**: RTK, NEED REVIEW, WIP, TO DO, DONE, WILL NOT FIX, CANCELED. Each task has an animated outline in its status colour.
 - **Custom statuses**: name, colour (palette or colour wheel), order, and how each one counts towards progress.
-- **Combined filters**: status, category, stage, priority and search. Four sort orders: plan order, priority, status, recently updated.
+- **Combined filters**: status, category, stage, priority and search. Five sort orders: plan order, priority, status, recently updated, date added.
 - **Two views**: a list, or a board with one column per status (click and drag to scroll with a mouse).
 - **Quick add or full form**: type a name and press *Add*, or open *Create a task* to fill in every field first.
+- **Creation date and history**: each task records when it was created (editable with a date picker) and keeps a log of its changes (title, status, category, stage, priority, notes, images), shown or hidden at the bottom of the task.
 - **Images**: paste an image into a task; the first one shows as a thumbnail.
 - **Progress bar** for the whole project.
 - **English or French**: the FR / EN button in the top bar switches the interface; it starts in your browser's language.

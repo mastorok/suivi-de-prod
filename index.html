@@ -247,6 +247,19 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .stopt[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, var(--surface)); }
 .section-t { font-family: var(--display); font-size: 16px; font-weight: 700; margin: 0; }
 .hint { color: var(--mute); font-size: 12.5px; margin: -6px 0 0; }
+.datefield { display: flex; gap: 8px; align-items: center; }
+.datefield input { width: auto; flex: 1 1 auto; min-width: 0; }
+.tdate { font-size: 11.5px; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tdate::before { content: "·"; margin-right: 8px; }
+.logbox { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.logbox .linkbtn { justify-self: start; padding-left: 0; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.log li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; line-height: 1.45; }
+.log li:last-child { border-bottom: 0; }
+.log time { color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log .what { min-width: 0; overflow-wrap: anywhere; }
+.log .arrow { color: var(--mute); margin: 0 4px; }
+.log .stl { font-weight: 800; letter-spacing: .04em; font-size: 11.5px; color: color-mix(in srgb, var(--c) 55%, var(--ink)); }
 .strow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .strow .dotbtn { appearance: none; border: 1px solid var(--line); background: var(--surface); width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 .strow .dotbtn .dot { width: 16px; height: 16px; }
@@ -296,7 +309,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   var PALETTE = ['#8fbfe8', '#f2c94c', '#a89bd1', '#4cb877', '#c79a82', '#2b0306', '#8b0a14', '#6cc4c0', '#e79bb4', '#ec9a6a', '#7d8fd6', '#b5c46b', '#8d96a6', '#ff2433'];
   var PRIOS = [{ v: 1, get label() { return tr('prio1'); } }, { v: 2, get label() { return tr('prio2'); } }, { v: 3, get label() { return tr('prio3'); } }];
   var KINDS = [{ v: 'open', get label() { return tr('kindOpen'); } }, { v: 'done', get label() { return tr('kindDone'); } }, { v: 'closed', get label() { return tr('kindClosed'); } }];
-  var SORTS = [{ v: 'plan', get label() { return tr('sortPlan'); } }, { v: 'prio', get label() { return tr('sortPrio'); } }, { v: 'status', get label() { return tr('sortStatus'); } }, { v: 'recent', get label() { return tr('sortRecent'); } }];
+  var SORTS = [{ v: 'plan', get label() { return tr('sortPlan'); } }, { v: 'prio', get label() { return tr('sortPrio'); } }, { v: 'status', get label() { return tr('sortStatus'); } }, { v: 'recent', get label() { return tr('sortRecent'); } }, { v: 'created', get label() { return tr('sortCreated'); } }];
 
   /* ---------------------------------------------------------- helpers */
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -315,8 +328,41 @@ textarea.input { resize: vertical; line-height: 1.5; }
   /* ---------------------------------------------------------- langue (FR / EN) */
   var I18N = { fr: {"loading": "Chargement du suivi…", "hasNotes": "Contient des notes", "darkMode": "Mode sombre", "toLight": "Passer en mode clair", "toDark": "Passer en mode sombre", "errIdb": "IndexedDB indisponible", "errImg": "image illisible", "errConv": "conversion impossible", "errNoImg": "les images ne sont pas disponibles dans cette vue", "errNotBackup": "ce fichier n’est pas une sauvegarde du suivi", "imported": "{n} tâche(s) importée(s), {p} projet(s)", "importFail": "Import impossible : ", "importBackup": "Importer une sauvegarde", "prioOf": "Priorité {p}", "changeStatus": "Changer le statut", "untitled": "Sans titre", "close": "Fermer", "imgUnavailable": "Les images ne sont pas disponibles dans cette vue.", "imgNotAdded": "Image non ajoutée : ", "waitUpload": "Attends la fin de l’envoi des images.", "needTitle": "Donne un titre à la tâche.", "askCancel": "Touche « Confirmer l’annulation » pour abandonner cette tâche.", "confirmCancel": "Confirmer l’annulation", "cancel": "Annuler", "keepEditing": "Continuer", "createTask": "Créer la tâche", "confirmDelete": "Confirmer la suppression", "delete": "Supprimer", "save": "Enregistrer", "newTask": "Nouvelle tâche", "task": "Tâche", "createATask": "Créer une tâche", "editTask": "Modifier la tâche", "title": "Titre", "titlePh": "Ce qu’il faut faire", "status": "Statut", "category": "Catégorie", "step": "Étape", "stepPh": "Prototype, Contenu…", "priority": "Priorité", "notes": "Notes", "notesPh": "Détails, liens, idées… Colle une image ici pour l’ajouter.", "images": "Images", "removeImg": "Retirer l’image", "uploading": "Envoi…", "imgHint": "Copie une image (Procreate, Photos, capture…) puis colle-la dans la fiche, ou ajoute-la avec le bouton. La première image s’affiche sur la tâche.", "colorOf": "Couleur de {s}", "statusName": "Nom du statut", "moveUp": "Monter", "moveDown": "Descendre", "deleteStatus": "Supprimer le statut", "usedBy": "Utilisé par {n} tâche(s)", "colorN": "Couleur {c}", "customColor": "Couleur personnalisée", "countsAs": "Compte comme", "kindOpen": "En cours", "kindDone": "Terminé", "kindClosed": "Écarté", "newStatus": "NOUVEAU STATUT", "settings": "Réglages", "project": "Projet", "name": "Nom", "taskPrefix": "Préfixe des tâches", "statuses": "Statuts", "statusesHint": "Communs à tous tes projets. « Compte comme » règle la barre de progression : Terminé la remplit, Écarté sort la tâche du calcul.", "addStatus": "Ajouter un statut", "backup": "Sauvegarde", "backupHint": "Tes tâches sont enregistrées dans ce navigateur. Exporte un fichier pour les garder à l’abri, les passer sur un autre appareil ou les partager. L’import ajoute les tâches du fichier à celles déjà présentes.", "exportAll": "Exporter tout", "exportFail": "Export impossible : ", "danger": "Zone sensible", "deleting": "Suppression…", "confirmDelProject": "Confirmer : supprimer « {p} » et ses {n} tâches", "deleteProject": "Supprimer ce projet", "projectName": "Nom du projet", "myProject": "Mon projet", "prefix": "Préfixe", "numberedAs": "Les tâches seront numérotées {k}-1, {k}-2…", "createProject": "Créer le projet", "firstProject": "Crée ton premier projet", "newProject": "Nouveau projet", "saveFail": "Impossible d’enregistrer : ", "addedHidden": "{k} ajoutée (masquée par les filtres)", "added": "{k} ajoutée", "created": "{k} créée", "taskSaved": "Tâche enregistrée", "deleted": "{k} supprimée", "projectCreated": "Projet « {p} » créé", "projectDeleted": "Projet supprimé", "projectUpdated": "Projet mis à jour", "localOnly": "Tes tâches sont enregistrées dans ce navigateur seulement.", "haveBackup": "Tu as une sauvegarde ?", "importFile": "Importer un fichier", "appName": "Suivi de production", "switchProject": "Changer de projet", "newProjectOpt": "+ Nouveau projet…", "view": "Affichage", "list": "Liste", "board": "Tableau", "progress": "Avancement", "newTaskIn": "Nouvelle tâche dans {p}…", "addDefault": "Ajoute la tâche avec les réglages par défaut", "add": "Ajouter", "filterStatus": "Filtrer par statut", "search": "Rechercher", "searchTask": "Rechercher une tâche", "filters": "Filtres", "sort": "Tri", "sortAria": "Trier", "showAll": "Tout afficher", "noCats": "Aucune catégorie pour l’instant.", "noSteps": "Aucune étape pour l’instant.", "noTasks": "Aucune tâche pour l’instant", "noTasksHint": "Écris la première dans le champ « Nouvelle tâche » au-dessus.", "emptyCol": "Rien ici", "noMatch": "Aucune tâche ne correspond", "sortPlan": "Ordre du plan", "sortPrio": "Priorité", "sortStatus": "Statut", "sortRecent": "Récentes", "prio1": "Haute", "prio2": "Moyenne", "prio3": "Basse", "language": "Langue", "sumFr": ""},
     en: {"loading": "Loading…", "hasNotes": "Has notes", "darkMode": "Dark mode", "toLight": "Switch to light mode", "toDark": "Switch to dark mode", "errIdb": "IndexedDB unavailable", "errImg": "unreadable image", "errConv": "conversion failed", "errNoImg": "images are not available in this view", "errNotBackup": "this file is not a tracker backup", "imported": "{n} task(s) imported, {p} project(s)", "importFail": "Import failed: ", "importBackup": "Import a backup", "prioOf": "{p} priority", "changeStatus": "Change status", "untitled": "Untitled", "close": "Close", "imgUnavailable": "Images are not available in this view.", "imgNotAdded": "Image not added: ", "waitUpload": "Wait for the images to finish uploading.", "needTitle": "Give the task a title.", "askCancel": "Tap “Confirm cancel” to discard this task.", "confirmCancel": "Confirm cancel", "cancel": "Cancel", "keepEditing": "Keep editing", "createTask": "Create task", "confirmDelete": "Confirm delete", "delete": "Delete", "save": "Save", "newTask": "New task", "task": "Task", "createATask": "Create a task", "editTask": "Edit task", "title": "Title", "titlePh": "What needs doing", "status": "Status", "category": "Category", "step": "Stage", "stepPh": "Prototype, Content…", "priority": "Priority", "notes": "Notes", "notesPh": "Details, links, ideas… Paste an image here to add it.", "images": "Images", "removeImg": "Remove image", "uploading": "Uploading…", "imgHint": "Copy an image (Procreate, Photos, screenshot…) and paste it into the task, or add it with the button. The first image shows on the task.", "colorOf": "{s} colour", "statusName": "Status name", "moveUp": "Move up", "moveDown": "Move down", "deleteStatus": "Delete status", "usedBy": "Used by {n} task(s)", "colorN": "Colour {c}", "customColor": "Custom colour", "countsAs": "Counts as", "kindOpen": "Open", "kindDone": "Done", "kindClosed": "Excluded", "newStatus": "NEW STATUS", "settings": "Settings", "project": "Project", "name": "Name", "taskPrefix": "Task prefix", "statuses": "Statuses", "statusesHint": "Shared by all your projects. “Counts as” drives the progress bar: Done fills it, Excluded leaves the task out.", "addStatus": "Add a status", "backup": "Backup", "backupHint": "Your tasks are saved in this browser. Export a file to keep them safe, move them to another device or share them. Importing adds the file’s tasks to the ones already here.", "exportAll": "Export all", "exportFail": "Export failed: ", "danger": "Danger zone", "deleting": "Deleting…", "confirmDelProject": "Confirm: delete “{p}” and its {n} tasks", "deleteProject": "Delete this project", "projectName": "Project name", "myProject": "My project", "prefix": "Prefix", "numberedAs": "Tasks will be numbered {k}-1, {k}-2…", "createProject": "Create project", "firstProject": "Create your first project", "newProject": "New project", "saveFail": "Could not save: ", "addedHidden": "{k} added (hidden by filters)", "added": "{k} added", "created": "{k} created", "taskSaved": "Task saved", "deleted": "{k} deleted", "projectCreated": "Project “{p}” created", "projectDeleted": "Project deleted", "projectUpdated": "Project updated", "localOnly": "Your tasks are saved in this browser only.", "haveBackup": "Have a backup?", "importFile": "Import a file", "appName": "Production tracker", "switchProject": "Switch project", "newProjectOpt": "+ New project…", "view": "View", "list": "List", "board": "Board", "progress": "Progress", "newTaskIn": "New task in {p}…", "addDefault": "Adds the task with default settings", "add": "Add", "filterStatus": "Filter by status", "search": "Search", "searchTask": "Search tasks", "filters": "Filters", "sort": "Sort", "sortAria": "Sort", "showAll": "Show all", "noCats": "No categories yet.", "noSteps": "No stages yet.", "noTasks": "No tasks yet", "noTasksHint": "Type the first one in the “New task” field above.", "emptyCol": "Nothing here", "noMatch": "No matching tasks", "sortPlan": "Plan order", "sortPrio": "Priority", "sortStatus": "Status", "sortRecent": "Recent", "prio1": "High", "prio2": "Medium", "prio3": "Low", "language": "Language", "sumFr": ""} };
+  Object.assign(I18N.fr, { sortRecent: 'Modifiées récemment', sortCreated: 'Date d’ajout', createdOn: 'Créée le', showLog: 'Afficher l’historique', hideLog: 'Masquer l’historique', noLog: 'Pas encore de modification enregistrée.',
+    logCreated: 'Tâche créée', logNotes: 'Notes modifiées', logImgAdd: '{n} image(s) ajoutée(s)', logImgDel: '{n} image(s) retirée(s)', fieldTitle: 'Titre', fieldStatus: 'Statut', fieldCategory: 'Catégorie', fieldStep: 'Étape', fieldPriority: 'Priorité', fieldCreatedAt: 'Date de création' });
+  Object.assign(I18N.en, { sortRecent: 'Recently updated', sortCreated: 'Date added', createdOn: 'Created on', showLog: 'Show history', hideLog: 'Hide history', noLog: 'No changes recorded yet.',
+    logCreated: 'Task created', logNotes: 'Notes edited', logImgAdd: '{n} image(s) added', logImgDel: '{n} image(s) removed', fieldTitle: 'Title', fieldStatus: 'Status', fieldCategory: 'Category', fieldStep: 'Stage', fieldPriority: 'Priority', fieldCreatedAt: 'Creation date' });
   var LANG = (function () { var l = lsGet('pt.lang', null); if (l === 'fr' || l === 'en') return l; try { return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; } catch (e) { return 'fr'; } })();
   function tr(k, v) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.fr[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function fmtDay(iso) { try { return new Date(iso).toLocaleDateString(LANG === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(iso || '').slice(0, 10); } }
+  function fmtStamp(iso) { try { return new Date(iso).toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso || '').slice(0, 16); } }
+  function isoToDay(iso) { var d = new Date(iso || Date.now()); if (isNaN(d)) d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dayToIso(day, keepIso) { var k = new Date(keepIso || Date.now()); if (isNaN(k)) k = new Date(); var p = String(day).split('-').map(Number); if (p.length !== 3 || p.some(isNaN)) return keepIso; var d = new Date(p[0], p[1] - 1, p[2], k.getHours(), k.getMinutes(), k.getSeconds()); return d.toISOString(); }
+
+  /* Historique : chaque enregistrement ajoute les changements détectés (200 entrées au plus par tâche). */
+  var LOG_FIELDS = ['title', 'status', 'category', 'step', 'priority', 'createdAt'];
+  function diffLog(prev, next) {
+    var at = nowIso(), out = [];
+    if (!prev) return [{ at: at, k: 'created' }];
+    LOG_FIELDS.forEach(function (f) {
+      var a = prev[f], b = next[f];
+      if (f === 'priority') { a = a || 2; b = b || 2; }
+      if (f === 'createdAt') { a = isoToDay(a); b = isoToDay(b); }
+      if ((a == null ? '' : a) !== (b == null ? '' : b)) out.push({ at: at, k: 'field', f: f, from: a == null ? '' : a, to: b == null ? '' : b });
+    });
+    if ((prev.notes || '') !== (next.notes || '')) out.push({ at: at, k: 'notes' });
+    var pi = {}, ni = {}; (prev.images || []).forEach(function (x) { pi[x.id] = 1; }); (next.images || []).forEach(function (x) { ni[x.id] = 1; });
+    var add = Object.keys(ni).filter(function (id) { return !pi[id]; }).length, del = Object.keys(pi).filter(function (id) { return !ni[id]; }).length;
+    if (add) out.push({ at: at, k: 'imgAdd', n: add });
+    if (del) out.push({ at: at, k: 'imgDel', n: del });
+    return out;
+  }
+  function withLog(prev, next) {
+    var ch = diffLog(prev, next);
+    if (!ch.length) return null;
+    return Object.assign({}, next, { log: ((prev && prev.log) || []).concat(ch).slice(-200) });
+  }
+
   function sumText(done, active, out) {
     if (LANG === 'en') return done + ' of ' + active + ' task' + (active === 1 ? '' : 's') + ' done' + (out ? ' · ' + out + ' excluded' : '');
     return done + ' terminée' + (done > 1 ? 's' : '') + ' sur ' + active + ' tâche' + (active > 1 ? 's' : '') + ' à faire' + (out ? ' · ' + out + ' écartée' + (out > 1 ? 's' : '') : '');
@@ -603,7 +649,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     return html`<article class=${'task k-' + st.kind + ' s-' + st.key} style=${{ '--c': st.color }}>
       <div class="task-in" role="button" tabIndex="0" onClick=${open} onKeyDown=${function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); open(); } }}>
         <div class="t-main">
-        <div class="t-top"><span class="key">${keyOf(p.project, t)}</span>${t.step ? html`<span class="step">${t.step}</span>` : null}<span class="sp"></span><${Prio} v=${t.priority} /></div>
+        <div class="t-top"><span class="key">${keyOf(p.project, t)}</span>${t.step ? html`<span class="step">${t.step}</span>` : null}${p.showDate && t.createdAt ? html`<span class="tdate">${fmtDay(t.createdAt)}</span>` : null}<span class="sp"></span><${Prio} v=${t.priority} /></div>
         <div class="t-title">${t.title || tr('untitled')}</div>
         <div class="t-bot">
           ${t.category ? html`<span class="cat">${t.category}</span>` : null}
@@ -654,6 +700,33 @@ textarea.input { resize: vertical; line-height: 1.5; }
       return function () { window.removeEventListener('keydown', h, true); };
     }, [onClose]);
     return html`<div class="lightbox" role="dialog" aria-label="Image" onClick=${onClose}><img src=${imgUrl(p.im)} alt="" /></div>`;
+  }
+
+  function LogView(p) {
+    var t = p.task, log = (t.log || []).slice();
+    if (!log.some(function (e) { return e.k === 'created'; }) && t.createdAt) log.unshift({ at: t.createdAt, k: 'created' });
+    var sv = useState(function () { return !!lsGet('pt.showLog', false); }), show = sv[0], setShow = sv[1];
+    function flip() { var n = !show; setShow(n); lsSet('pt.showLog', n); }
+    function stLabel(k) { var st = p.statuses.find(function (x) { return x.key === k; }); return html`<span class="stl" style=${{ '--c': st ? st.color : '#8d96a6' }}>${st ? st.label : k}</span>`; }
+    function val(f, v) {
+      if (f === 'status') return stLabel(v);
+      if (f === 'priority') { var pr = PRIOS.find(function (x) { return x.v === v; }); return pr ? pr.label : String(v); }
+      if (f === 'createdAt') return fmtDay(v + 'T12:00:00');
+      if (f === 'title') return v ? '« ' + v + ' »' : '—';
+      return v || '—';
+    }
+    var names = { title: 'fieldTitle', status: 'fieldStatus', category: 'fieldCategory', step: 'fieldStep', priority: 'fieldPriority', createdAt: 'fieldCreatedAt' };
+    function what(e) {
+      if (e.k === 'created') return tr('logCreated');
+      if (e.k === 'notes') return tr('logNotes');
+      if (e.k === 'imgAdd') return tr('logImgAdd', { n: e.n });
+      if (e.k === 'imgDel') return tr('logImgDel', { n: e.n });
+      return html`${tr(names[e.f] || e.f)} : ${val(e.f, e.from)}<span class="arrow">→</span>${val(e.f, e.to)}`;
+    }
+    return html`<div class="logbox">
+      <button type="button" class="linkbtn" aria-expanded=${show ? 'true' : 'false'} onClick=${flip}>${show ? tr('hideLog') : tr('showLog')} (${log.length})</button>
+      ${show ? (log.length ? html`<ol class="log">${log.slice().reverse().map(function (e, i) { return html`<li key=${i}><time dateTime=${e.at}>${fmtStamp(e.at)}</time><span class="what">${what(e)}</span></li>`; })}</ol>` : html`<p class="hint" style=${{ margin: 0 }}>${tr('noLog')}</p>`) : null}
+    </div>`;
   }
 
   function Editor(p) {
@@ -722,9 +795,12 @@ textarea.input { resize: vertical; line-height: 1.5; }
         <${Combo} id="ed-cat" label=${tr('category')} value=${t.category} options=${p.cats} placeholder="3D, Blueprint, UI…" onChange=${function (v) { set('category', v); }} />
         <${Combo} id="ed-step" label=${tr('step')} value=${t.step} options=${p.steps} placeholder=${tr('stepPh')} onChange=${function (v) { set('step', v); }} />
       </div>
-      <div class="f"><span>${tr('priority')}</span><div><div class="seg">
-        ${PRIOS.map(function (x) { return html`<button key=${x.v} type="button" aria-pressed=${(t.priority || 2) === x.v ? 'true' : 'false'} onClick=${function () { set('priority', x.v); }}><${Prio} v=${x.v} />${x.label}</button>`; })}
-      </div></div></div>
+      <div class="grid2">
+        <div class="f"><span>${tr('priority')}</span><div><div class="seg">
+          ${PRIOS.map(function (x) { return html`<button key=${x.v} type="button" aria-pressed=${(t.priority || 2) === x.v ? 'true' : 'false'} onClick=${function () { set('priority', x.v); }}><${Prio} v=${x.v} />${x.label}</button>`; })}
+        </div></div></div>
+        <label class="f"><span>${tr('createdOn')}</span><span class="datefield"><input id="ed-created" type="date" class="input" value=${isoToDay(t.createdAt)} onChange=${function (e) { if (e.target.value) set('createdAt', dayToIso(e.target.value, t.createdAt)); }} /></span></label>
+      </div>
       <label class="f"><span>${tr('notes')}</span><textarea id="ed-notes" class="input" rows="5" value=${t.notes || ''} placeholder=${tr('notesPh')} onChange=${function (e) { set('notes', e.target.value); }}></textarea></label>
       <div class="f"><span>Images</span>
         ${images.length || uploading || p.canImages ? html`<div class="gal">
@@ -735,6 +811,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
         <input ref=${fileRef} type="file" accept="image/*" multiple hidden onChange=${function (e) { addFiles(e.target.files); e.target.value = ''; }} />
         <p class="hint" style=${{ margin: 0 }}>${p.canImages ? tr('imgHint') : tr('imgUnavailable')}</p>
       </div>
+      ${p.isNew ? null : html`<${LogView} task=${p.task} statuses=${p.statuses} />`}
       ${zoom ? html`<${Lightbox} im=${zoom} onClose=${function () { setZoom(null); }} />` : null}
     <//>`;
   }
@@ -910,7 +987,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
         plan: byOrder,
         prio: function (a, b) { return (a.priority || 2) - (b.priority || 2) || byOrder(a, b); },
         status: function (a, b) { return (idx[a.status] == null ? 99 : idx[a.status]) - (idx[b.status] == null ? 99 : idx[b.status]) || byOrder(a, b); },
-        recent: function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }
+        recent: function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); },
+        created: function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || (b.num || 0) - (a.num || 0); }
       }[ui.sort] || byOrder;
       return r.sort(cmp);
     }, [ptasks, ui, statuses, project]);
@@ -935,13 +1013,14 @@ textarea.input { resize: vertical; line-height: 1.5; }
       e.preventDefault();
       var title = draft.trim(); if (!title || !project) return;
       var t = { id: uid('t'), projectId: pid, num: nextNum(), title: title, status: ui.st.length === 1 ? ui.st[0] : firstOpen(), category: ui.cat.length === 1 ? ui.cat[0] : '', step: ui.step.length === 1 ? ui.step[0] : '', priority: 2, notes: '', order: nextOrder(), createdAt: nowIso() };
+      t = withLog(null, t);
       if (await guard(function () { return S.api.saveTask(t); })) {
         setDraft('');
         var hidden = (ui.prio.length && ui.prio.indexOf(2) < 0) || (ui.st.length && ui.st.indexOf(t.status) < 0) || (ui.cat.length && ui.cat.indexOf(t.category) < 0) || (ui.step.length && ui.step.indexOf(t.step) < 0) || (ui.q || '').trim();
         say(tr(hidden ? 'addedHidden' : 'added', { k: keyOf(project, t) }));
       }
     }
-    function setStatus(t, v) { if (t.status !== v) guard(function () { return S.api.saveTask(Object.assign({}, t, { status: v })); }); }
+    function setStatus(t, v) { if (t.status !== v) { var n = withLog(t, Object.assign({}, t, { status: v })); guard(function () { return S.api.saveTask(n); }); } }
     function dropImages(ids) { (ids || []).forEach(function (id) { S.api.deleteImage(id); }); }
     function openCreate() {
       if (!project) return;
@@ -951,7 +1030,11 @@ textarea.input { resize: vertical; line-height: 1.5; }
     function closeEditor() { setEditing(null); setEditNew(false); }
     async function saveEdit(t, removed) {
       var isNew = editNew;
-      if (isNew) t = Object.assign({}, t, { num: nextNum(), order: nextOrder(), createdAt: nowIso() });
+      if (isNew) t = Object.assign({}, t, { num: nextNum(), order: nextOrder() });
+      var prev = isNew ? null : (S.tasks || []).find(function (x) { return x.id === t.id; }) || null;
+      var logged = withLog(prev, t);
+      if (!logged) { closeEditor(); dropImages(removed); return; }
+      t = logged;
       if (await guard(function () { return S.api.saveTask(t); }, isNew ? tr('created', { k: keyOf(project, t) }) : tr('taskSaved'))) { if (isNew) setDraft(''); closeEditor(); dropImages(removed); }
     }
     async function deleteTask(t, ids) { if (await guard(function () { return S.api.deleteTask(t.id); }, tr('deleted', { k: keyOf(project, t) }))) { setEditing(null); dropImages(ids); } }
@@ -1042,14 +1125,14 @@ textarea.input { resize: vertical; line-height: 1.5; }
           var items = visible.filter(function (t) { return t.status === s.key; });
           return html`<section key=${s.key} class="col" style=${{ '--c': s.color }} aria-label=${s.label}>
             <div class="col-h"><i class="dot"></i>${s.label}<span class="n">${items.length}</span></div>
-            ${items.length ? items.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} board=${true} onOpen=${setEditing} onStatus=${setStatus} />`; }) : html`<div class="empty-col">${tr('emptyCol')}</div>`}
+            ${items.length ? items.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} board=${true} showDate=${ui.sort === 'created'} onOpen=${setEditing} onStatus=${setStatus} />`; }) : html`<div class="empty-col">${tr('emptyCol')}</div>`}
           </section>`;
         })}
       </div></div>`;
     } else if (!visible.length) {
       body = html`<div class="empty"><b>${tr('noMatch')}</b><button type="button" class="btn" onClick=${clearFilters}>${tr('showAll')}</button></div>`;
     } else {
-      body = html`<div class="list">${visible.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} onOpen=${setEditing} onStatus=${setStatus} />`; })}</div>`;
+      body = html`<div class="list">${visible.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} showDate=${ui.sort === 'created'} onOpen=${setEditing} onStatus=${setStatus} />`; })}</div>`;
     }
 
     return html`<${React.Fragment}>
