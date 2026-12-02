@@ -78,7 +78,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .projsel .pname { font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: -.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .projsel .pkey { font-family: var(--mono); font-size: 12px; color: var(--mute); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 .projsel select, .pill select, .sortsel select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; cursor: pointer; }
-.projsel:focus-within, .pill:focus-within, .sortsel:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.projsel:focus-within, .sortsel:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .proj { min-width: 0; flex: 1 1 0; }
 .bar-actions { display: flex; gap: 8px; align-items: center; }
 .seg { display: inline-flex; background: var(--surface2); border-radius: 10px; padding: 3px; gap: 2px; }
@@ -182,6 +182,19 @@ svg { flex: none; }
 .pill { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 9px 4px 9px; font-size: 11px; font-weight: 800; letter-spacing: .06em; white-space: nowrap;
   background: color-mix(in srgb, var(--c) 22%, var(--surface)); color: color-mix(in srgb, var(--c) 48%, var(--ink)); cursor: pointer; }
 .pill svg { opacity: .7; }
+button.pill { appearance: none; border: 0; font-family: inherit; line-height: inherit; }
+button.pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pill-w { display: inline-flex; }
+.menu-bd { position: fixed; inset: 0; z-index: 60; }
+.stmenu { position: fixed; z-index: 61; width: 210px; max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 6px; display: grid; gap: 4px; }
+.stmenu .stopt { width: 100%; justify-content: flex-start; padding: 9px 12px; font-size: 12px; }
+.stmenu .stopt[aria-selected="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, var(--surface)); }
+.stmenu .stopt:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.stmenu .ck { margin-left: auto; font-size: 13px; }
+.stmenu .stopt { --ce: var(--c); background: color-mix(in srgb, var(--ce) 14%, var(--surface)); color: color-mix(in srgb, var(--ce) 48%, var(--ink)); }
+@supports (color: oklch(from red l c h)) { .stmenu .stopt { --ce: oklch(from var(--c) max(l, var(--lmin)) c h); } }
+.stmenu .stopt[aria-selected="true"] { border-color: var(--ce); background: color-mix(in srgb, var(--ce) 30%, var(--surface)); }
+.stmenu .dot { --ce: inherit; }
 
 .prio { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
 .prio i { width: 3px; border-radius: 1px; background: var(--line); }
@@ -638,13 +651,56 @@ textarea.input { resize: vertical; line-height: 1.5; }
       <i class=${on >= 1 ? 'on' : ''}></i><i class=${on >= 2 ? 'on' : ''}></i><i class=${on >= 3 ? 'on' : ''}></i></span>`;
   }
 
+  /* Menu des statuts : chaque statut s'affiche dans sa propre couleur (un <select> natif hérite de la couleur du statut courant). */
+  function StatusMenu(p) {
+    var box = useRef(null), r = p.rect, W = 210;
+    var h = Math.min(p.statuses.length * 42 + 14, window.innerHeight * 0.7);
+    var below = r.bottom + 6 + h <= window.innerHeight - 8 || r.top < h + 14;
+    var left = Math.max(8, Math.min(r.right - W, window.innerWidth - W - 8));
+    var pos = below ? { top: r.bottom + 6 + 'px', left: left + 'px' } : { bottom: window.innerHeight - r.top + 6 + 'px', left: left + 'px' };
+    var onClose = p.onClose;
+    useEffect(function () {
+      var el = box.current; if (!el) return;
+      var items = function () { return Array.prototype.slice.call(el.querySelectorAll('[role=option]')); };
+      var cur = items().find(function (b) { return b.getAttribute('aria-selected') === 'true'; }) || items()[0];
+      if (cur) cur.focus({ preventScroll: true });
+      function key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+        if (e.key === 'Tab') { e.preventDefault(); onClose(); return; }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        var l = items(), i = l.indexOf(document.activeElement);
+        var n = e.key === 'Home' ? 0 : e.key === 'End' ? l.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length;
+        if (l[n]) l[n].focus();
+      }
+      function away(e) { if (!el.contains(e.target)) onClose(); }
+      window.addEventListener('keydown', key, true);
+      window.addEventListener('scroll', away, true);
+      window.addEventListener('resize', onClose);
+      return function () { window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', onClose); };
+    }, [onClose]);
+    return html`<div class="menu-bd" onClick=${onClose}></div>
+      <div class="stmenu" role="listbox" aria-label=${tr('changeStatus')} ref=${box} style=${pos}>
+        ${p.statuses.map(function (s) {
+          var on = s.key === p.value;
+          return html`<button key=${s.key} type="button" role="option" aria-selected=${on ? 'true' : 'false'} class="stopt" style=${{ '--c': s.color }} onClick=${function () { p.onPick(s.key); }}><i class="dot"></i>${s.label}${on ? html`<span class="ck" aria-hidden="true">✓</span>` : null}</button>`;
+        })}
+      </div>`;
+  }
   function StatusPill(p) {
     var st = p.statuses.find(function (s) { return s.key === p.value; }) || { label: p.value || '?', color: '#8d96a6' };
-    return html`<span class="pill" style=${{ '--c': st.color }} onClick=${function (e) { e.stopPropagation(); }} onKeyDown=${function (e) { e.stopPropagation(); }}>
-      <i class="dot"></i>${st.label}<${Chev} />
-      <select aria-label=${tr('changeStatus')} value=${p.value} onChange=${function (e) { p.onChange(e.target.value); }}>
-        ${p.statuses.map(function (s) { return html`<option key=${s.key} value=${s.key}>${s.label}</option>`; })}
-      </select></span>`;
+    var m = useState(null), menu = m[0], setMenu = m[1];
+    var btn = useRef(null);
+    var close = React.useCallback(function () { setMenu(null); if (btn.current) btn.current.focus({ preventScroll: true }); }, []);
+    function open() { if (btn.current) setMenu(btn.current.getBoundingClientRect()); }
+    function pick(k) { close(); if (k !== p.value) p.onChange(k); }
+    function stop(e) { e.stopPropagation(); }
+    return html`<span class="pill-w" onClick=${stop} onKeyDown=${stop}>
+      <button type="button" ref=${btn} class="pill" style=${{ '--c': st.color }} aria-haspopup="listbox" aria-expanded=${menu ? 'true' : 'false'} aria-label=${tr('changeStatus') + ' : ' + st.label} onClick=${function () { if (menu) close(); else open(); }}>
+        <i class="dot"></i>${st.label}<${Chev} />
+      </button>
+      ${menu ? ReactDOM.createPortal(html`<${StatusMenu} rect=${menu} value=${p.value} statuses=${p.statuses} onPick=${pick} onClose=${close} />`, document.body) : null}
+    </span>`;
   }
 
   /* Glisser-déposer d'images : fichiers, ou à défaut une image glissée depuis une page web. */
