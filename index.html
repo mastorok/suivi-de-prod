@@ -44,6 +44,10 @@
 :root[data-pt="dark"] { --lmin: .42; }
 :root { --sw-off: #c9cdd6; --sw-on: #34c759; --moon-on: #ffd84a; }
 
+.langbtn { appearance: none; border: 1px solid var(--line); background: var(--surface); height: 36px; min-width: 40px; padding: 0 8px; border-radius: 10px; font: 800 12px/1 var(--font); letter-spacing: .06em; color: var(--ink); cursor: pointer; }
+.langbtn:hover { background: var(--surface2); }
+.langbtn .other { color: var(--mute); font-weight: 600; margin-left: 3px; }
+@media (max-width: 420px) { .langbtn .other { display: none; } .bar-actions { gap: 6px; } }
 .themesw { appearance: none; border: 0; background: none; padding: 4px 2px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: var(--mute); }
 .themesw .moon { transition: color .25s, filter .25s; }
 .themesw .track { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--sw-off); transition: background .25s; flex: none; }
@@ -267,7 +271,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
 </style>
 </head>
 <body>
-<div id="root"><div class="wrap" style="padding-top:24px"><p class="muted">Chargement du suivi…</p></div></div>
+<div id="root"><div class="wrap" style="padding-top:24px"><p class="muted">…</p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -290,9 +294,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
   ];
   /* Teintes douces pour les futurs statuts, dans la même famille que les six de base. */
   var PALETTE = ['#8fbfe8', '#f2c94c', '#a89bd1', '#4cb877', '#c79a82', '#2b0306', '#8b0a14', '#6cc4c0', '#e79bb4', '#ec9a6a', '#7d8fd6', '#b5c46b', '#8d96a6', '#ff2433'];
-  var PRIOS = [{ v: 1, label: 'Haute' }, { v: 2, label: 'Moyenne' }, { v: 3, label: 'Basse' }];
-  var KINDS = [{ v: 'open', label: 'En cours' }, { v: 'done', label: 'Terminé' }, { v: 'closed', label: 'Écarté' }];
-  var SORTS = [{ v: 'plan', label: 'Ordre du plan' }, { v: 'prio', label: 'Priorité' }, { v: 'status', label: 'Statut' }, { v: 'recent', label: 'Récentes' }];
+  var PRIOS = [{ v: 1, get label() { return tr('prio1'); } }, { v: 2, get label() { return tr('prio2'); } }, { v: 3, get label() { return tr('prio3'); } }];
+  var KINDS = [{ v: 'open', get label() { return tr('kindOpen'); } }, { v: 'done', get label() { return tr('kindDone'); } }, { v: 'closed', get label() { return tr('kindClosed'); } }];
+  var SORTS = [{ v: 'plan', get label() { return tr('sortPlan'); } }, { v: 'prio', get label() { return tr('sortPrio'); } }, { v: 'status', get label() { return tr('sortStatus'); } }, { v: 'recent', get label() { return tr('sortRecent'); } }];
 
   /* ---------------------------------------------------------- helpers */
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -308,6 +312,16 @@ textarea.input { resize: vertical; line-height: 1.5; }
   function errMsg(e) { return (e && (e.message || e.code)) || String(e); }
   function defaultUi() { return { view: 'list', sort: 'plan', st: [], cat: [], step: [], prio: [], q: '', more: false }; }
 
+  /* ---------------------------------------------------------- langue (FR / EN) */
+  var I18N = { fr: {"loading": "Chargement du suivi…", "hasNotes": "Contient des notes", "darkMode": "Mode sombre", "toLight": "Passer en mode clair", "toDark": "Passer en mode sombre", "errIdb": "IndexedDB indisponible", "errImg": "image illisible", "errConv": "conversion impossible", "errNoImg": "les images ne sont pas disponibles dans cette vue", "errNotBackup": "ce fichier n’est pas une sauvegarde du suivi", "imported": "{n} tâche(s) importée(s), {p} projet(s)", "importFail": "Import impossible : ", "importBackup": "Importer une sauvegarde", "prioOf": "Priorité {p}", "changeStatus": "Changer le statut", "untitled": "Sans titre", "close": "Fermer", "imgUnavailable": "Les images ne sont pas disponibles dans cette vue.", "imgNotAdded": "Image non ajoutée : ", "waitUpload": "Attends la fin de l’envoi des images.", "needTitle": "Donne un titre à la tâche.", "askCancel": "Touche « Confirmer l’annulation » pour abandonner cette tâche.", "confirmCancel": "Confirmer l’annulation", "cancel": "Annuler", "keepEditing": "Continuer", "createTask": "Créer la tâche", "confirmDelete": "Confirmer la suppression", "delete": "Supprimer", "save": "Enregistrer", "newTask": "Nouvelle tâche", "task": "Tâche", "createATask": "Créer une tâche", "editTask": "Modifier la tâche", "title": "Titre", "titlePh": "Ce qu’il faut faire", "status": "Statut", "category": "Catégorie", "step": "Étape", "stepPh": "Prototype, Contenu…", "priority": "Priorité", "notes": "Notes", "notesPh": "Détails, liens, idées… Colle une image ici pour l’ajouter.", "images": "Images", "removeImg": "Retirer l’image", "uploading": "Envoi…", "imgHint": "Copie une image (Procreate, Photos, capture…) puis colle-la dans la fiche, ou ajoute-la avec le bouton. La première image s’affiche sur la tâche.", "colorOf": "Couleur de {s}", "statusName": "Nom du statut", "moveUp": "Monter", "moveDown": "Descendre", "deleteStatus": "Supprimer le statut", "usedBy": "Utilisé par {n} tâche(s)", "colorN": "Couleur {c}", "customColor": "Couleur personnalisée", "countsAs": "Compte comme", "kindOpen": "En cours", "kindDone": "Terminé", "kindClosed": "Écarté", "newStatus": "NOUVEAU STATUT", "settings": "Réglages", "project": "Projet", "name": "Nom", "taskPrefix": "Préfixe des tâches", "statuses": "Statuts", "statusesHint": "Communs à tous tes projets. « Compte comme » règle la barre de progression : Terminé la remplit, Écarté sort la tâche du calcul.", "addStatus": "Ajouter un statut", "backup": "Sauvegarde", "backupHint": "Tes tâches sont enregistrées dans ce navigateur. Exporte un fichier pour les garder à l’abri, les passer sur un autre appareil ou les partager. L’import ajoute les tâches du fichier à celles déjà présentes.", "exportAll": "Exporter tout", "exportFail": "Export impossible : ", "danger": "Zone sensible", "deleting": "Suppression…", "confirmDelProject": "Confirmer : supprimer « {p} » et ses {n} tâches", "deleteProject": "Supprimer ce projet", "projectName": "Nom du projet", "myProject": "Mon projet", "prefix": "Préfixe", "numberedAs": "Les tâches seront numérotées {k}-1, {k}-2…", "createProject": "Créer le projet", "firstProject": "Crée ton premier projet", "newProject": "Nouveau projet", "saveFail": "Impossible d’enregistrer : ", "addedHidden": "{k} ajoutée (masquée par les filtres)", "added": "{k} ajoutée", "created": "{k} créée", "taskSaved": "Tâche enregistrée", "deleted": "{k} supprimée", "projectCreated": "Projet « {p} » créé", "projectDeleted": "Projet supprimé", "projectUpdated": "Projet mis à jour", "localOnly": "Tes tâches sont enregistrées dans ce navigateur seulement.", "haveBackup": "Tu as une sauvegarde ?", "importFile": "Importer un fichier", "appName": "Suivi de production", "switchProject": "Changer de projet", "newProjectOpt": "+ Nouveau projet…", "view": "Affichage", "list": "Liste", "board": "Tableau", "progress": "Avancement", "newTaskIn": "Nouvelle tâche dans {p}…", "addDefault": "Ajoute la tâche avec les réglages par défaut", "add": "Ajouter", "filterStatus": "Filtrer par statut", "search": "Rechercher", "searchTask": "Rechercher une tâche", "filters": "Filtres", "sort": "Tri", "sortAria": "Trier", "showAll": "Tout afficher", "noCats": "Aucune catégorie pour l’instant.", "noSteps": "Aucune étape pour l’instant.", "noTasks": "Aucune tâche pour l’instant", "noTasksHint": "Écris la première dans le champ « Nouvelle tâche » au-dessus.", "emptyCol": "Rien ici", "noMatch": "Aucune tâche ne correspond", "sortPlan": "Ordre du plan", "sortPrio": "Priorité", "sortStatus": "Statut", "sortRecent": "Récentes", "prio1": "Haute", "prio2": "Moyenne", "prio3": "Basse", "language": "Langue", "sumFr": ""},
+    en: {"loading": "Loading…", "hasNotes": "Has notes", "darkMode": "Dark mode", "toLight": "Switch to light mode", "toDark": "Switch to dark mode", "errIdb": "IndexedDB unavailable", "errImg": "unreadable image", "errConv": "conversion failed", "errNoImg": "images are not available in this view", "errNotBackup": "this file is not a tracker backup", "imported": "{n} task(s) imported, {p} project(s)", "importFail": "Import failed: ", "importBackup": "Import a backup", "prioOf": "{p} priority", "changeStatus": "Change status", "untitled": "Untitled", "close": "Close", "imgUnavailable": "Images are not available in this view.", "imgNotAdded": "Image not added: ", "waitUpload": "Wait for the images to finish uploading.", "needTitle": "Give the task a title.", "askCancel": "Tap “Confirm cancel” to discard this task.", "confirmCancel": "Confirm cancel", "cancel": "Cancel", "keepEditing": "Keep editing", "createTask": "Create task", "confirmDelete": "Confirm delete", "delete": "Delete", "save": "Save", "newTask": "New task", "task": "Task", "createATask": "Create a task", "editTask": "Edit task", "title": "Title", "titlePh": "What needs doing", "status": "Status", "category": "Category", "step": "Stage", "stepPh": "Prototype, Content…", "priority": "Priority", "notes": "Notes", "notesPh": "Details, links, ideas… Paste an image here to add it.", "images": "Images", "removeImg": "Remove image", "uploading": "Uploading…", "imgHint": "Copy an image (Procreate, Photos, screenshot…) and paste it into the task, or add it with the button. The first image shows on the task.", "colorOf": "{s} colour", "statusName": "Status name", "moveUp": "Move up", "moveDown": "Move down", "deleteStatus": "Delete status", "usedBy": "Used by {n} task(s)", "colorN": "Colour {c}", "customColor": "Custom colour", "countsAs": "Counts as", "kindOpen": "Open", "kindDone": "Done", "kindClosed": "Excluded", "newStatus": "NEW STATUS", "settings": "Settings", "project": "Project", "name": "Name", "taskPrefix": "Task prefix", "statuses": "Statuses", "statusesHint": "Shared by all your projects. “Counts as” drives the progress bar: Done fills it, Excluded leaves the task out.", "addStatus": "Add a status", "backup": "Backup", "backupHint": "Your tasks are saved in this browser. Export a file to keep them safe, move them to another device or share them. Importing adds the file’s tasks to the ones already here.", "exportAll": "Export all", "exportFail": "Export failed: ", "danger": "Danger zone", "deleting": "Deleting…", "confirmDelProject": "Confirm: delete “{p}” and its {n} tasks", "deleteProject": "Delete this project", "projectName": "Project name", "myProject": "My project", "prefix": "Prefix", "numberedAs": "Tasks will be numbered {k}-1, {k}-2…", "createProject": "Create project", "firstProject": "Create your first project", "newProject": "New project", "saveFail": "Could not save: ", "addedHidden": "{k} added (hidden by filters)", "added": "{k} added", "created": "{k} created", "taskSaved": "Task saved", "deleted": "{k} deleted", "projectCreated": "Project “{p}” created", "projectDeleted": "Project deleted", "projectUpdated": "Project updated", "localOnly": "Your tasks are saved in this browser only.", "haveBackup": "Have a backup?", "importFile": "Import a file", "appName": "Production tracker", "switchProject": "Switch project", "newProjectOpt": "+ New project…", "view": "View", "list": "List", "board": "Board", "progress": "Progress", "newTaskIn": "New task in {p}…", "addDefault": "Adds the task with default settings", "add": "Add", "filterStatus": "Filter by status", "search": "Search", "searchTask": "Search tasks", "filters": "Filters", "sort": "Sort", "sortAria": "Sort", "showAll": "Show all", "noCats": "No categories yet.", "noSteps": "No stages yet.", "noTasks": "No tasks yet", "noTasksHint": "Type the first one in the “New task” field above.", "emptyCol": "Nothing here", "noMatch": "No matching tasks", "sortPlan": "Plan order", "sortPrio": "Priority", "sortStatus": "Status", "sortRecent": "Recent", "prio1": "High", "prio2": "Medium", "prio3": "Low", "language": "Language", "sumFr": ""} };
+  var LANG = (function () { var l = lsGet('pt.lang', null); if (l === 'fr' || l === 'en') return l; try { return /^fr/i.test(navigator.language || '') ? 'fr' : 'en'; } catch (e) { return 'fr'; } })();
+  function tr(k, v) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.fr[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(String(v[n])); }); return s; }
+  function sumText(done, active, out) {
+    if (LANG === 'en') return done + ' of ' + active + ' task' + (active === 1 ? '' : 's') + ' done' + (out ? ' · ' + out + ' excluded' : '');
+    return done + ' terminée' + (done > 1 ? 's' : '') + ' sur ' + active + ' tâche' + (active > 1 ? 's' : '') + ' à faire' + (out ? ' · ' + out + ' écartée' + (out > 1 ? 's' : '') : '');
+  }
+
   /* ---------------------------------------------------------- images */
   /* Hors de claude.ai (version autonome), les images vivent dans IndexedDB et s'affichent par des URL blob. */
   var IMG_URLS = {};
@@ -316,7 +330,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   var idb = {
     open: function () {
       return new Promise(function (res, rej) {
-        if (!window.indexedDB) { rej(new Error('IndexedDB indisponible')); return; }
+        if (!window.indexedDB) { rej(new Error(tr('errIdb'))); return; }
         var r = indexedDB.open('suivi-prod-images', 1);
         r.onupgradeneeded = function () { r.result.createObjectStore('img'); };
         r.onsuccess = function () { res(r.result); };
@@ -348,7 +362,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     return new Promise(function (res, rej) {
       var u = URL.createObjectURL(blob), i = new Image();
       i.onload = function () { res({ img: i, url: u }); };
-      i.onerror = function () { URL.revokeObjectURL(u); rej(new Error('image illisible')); };
+      i.onerror = function () { URL.revokeObjectURL(u); rej(new Error(tr('errImg'))); };
       i.src = u;
     });
   }
@@ -362,7 +376,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
       c.width = cw; c.height = ch; c.getContext('2d').drawImage(L.img, 0, 0, cw, ch);
       var blob = await new Promise(function (r) { c.toBlob(r, 'image/webp', 0.86); });
       if (!blob || blob.type !== 'image/webp') blob = await new Promise(function (r) { c.toBlob(r, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88); });
-      if (!blob) throw new Error('conversion impossible');
+      if (!blob) throw new Error(tr('errConv'));
       return { blob: blob, w: cw, h: ch };
     } finally { URL.revokeObjectURL(L.url); }
   }
@@ -414,7 +428,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   var IcList = function () { return html`<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>`; };
   var IcBoard = function () { return html`<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.5" width="3.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6.3" y="2.5" width="3.4" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10.8" y="2.5" width="3.4" height="9.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`; };
   var IcGear = function () { return html`<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/><circle cx="12.5" cy="14.5" r="2.2" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/></svg>`; };
-  var IcNotes = function () { return html`<svg width="14" height="14" viewBox="0 0 16 16" aria-label="Contient des notes"><path d="M3 3.5h10M3 7h10M3 10.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`; };
+  var IcNotes = function () { return html`<svg width="14" height="14" viewBox="0 0 16 16" aria-label=${tr('hasNotes')}><path d="M3 3.5h10M3 7h10M3 10.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`; };
   var IcMoon = function () { return html`<svg class="moon" width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`; };
   function systemDark() { try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
   function ThemeSwitch() {
@@ -429,7 +443,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     useEffect(function () { if (theme) document.documentElement.setAttribute('data-pt', theme); else document.documentElement.removeAttribute('data-pt'); }, [theme]);
     var dark = theme ? theme === 'dark' : sysDark;
     function flip() { var n = dark ? 'light' : 'dark'; setTheme(n); lsSet('pt.theme', n); }
-    return html`<button type="button" class="themesw" role="switch" aria-checked=${dark ? 'true' : 'false'} aria-label="Mode sombre" title=${dark ? 'Passer en mode clair' : 'Passer en mode sombre'} onClick=${flip}><${IcMoon} /><span class="track"><span class="knob"></span></span></button>`;
+    return html`<button type="button" class="themesw" role="switch" aria-checked=${dark ? 'true' : 'false'} aria-label=${tr('darkMode')} title=${dark ? tr('toLight') : tr('toDark')} onClick=${flip}><${IcMoon} /><span class="track"><span class="knob"></span></span></button>`;
   }
   var IcX = function () { return html`<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`; };
   var IcUp = function () { return html`<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
@@ -505,7 +519,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
         var r = await shrink(file);
         if (assets) { var up = await assets.upload(r.blob); return { id: up.id, w: r.w, h: r.h }; }
         if (local && localImgs) { var id = uid('i'); await idb.put(id, r.blob); IMG_URLS[id] = URL.createObjectURL(r.blob); return { id: id, w: r.w, h: r.h }; }
-        throw new Error('les images ne sont pas disponibles dans cette vue');
+        throw new Error(tr('errNoImg'));
       },
       deleteImage: async function (id) {
         if (!id) return;
@@ -525,7 +539,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
         return { app: 'suivi-prod', version: 1, exportedAt: nowIso(), projects: projects || [], tasks: tasks || [], statuses: stDoc && stDoc.list ? stDoc.list : DEFAULT_STATUSES, images: imgs };
       },
       importAll: async function (data) {
-        if (!data || data.app !== 'suivi-prod' || !Array.isArray(data.projects) || !Array.isArray(data.tasks)) throw new Error('ce fichier n’est pas une sauvegarde du suivi');
+        if (!data || data.app !== 'suivi-prod' || !Array.isArray(data.projects) || !Array.isArray(data.tasks)) throw new Error(tr('errNotBackup'));
         var imgs = data.images || {};
         for (const id of Object.keys(imgs)) {
           if (IMG_URLS[id] || typeof imgs[id] !== 'string' || imgs[id].indexOf('data:image/') !== 0) continue;
@@ -559,17 +573,17 @@ textarea.input { resize: vertical; line-height: 1.5; }
     async function pick(e) {
       var f = e.target.files && e.target.files[0]; e.target.value = '';
       if (!f) return;
-      try { var data = JSON.parse(await f.text()); var r = await p.api.importAll(data); p.toast(r.tasks + ' tâches importées (' + r.projects + ' projet' + (r.projects > 1 ? 's' : '') + ')'); if (p.onDone) p.onDone(data); }
-      catch (err) { p.toast('Import impossible : ' + errMsg(err), true); }
+      try { var data = JSON.parse(await f.text()); var r = await p.api.importAll(data); p.toast(tr('imported', { n: r.tasks, p: r.projects })); if (p.onDone) p.onDone(data); }
+      catch (err) { p.toast(tr('importFail') + errMsg(err), true); }
     }
-    return html`<span><button type="button" class=${p.cls || 'btn'} onClick=${function () { if (ref.current) ref.current.click(); }}>${p.label || 'Importer une sauvegarde'}</button><input ref=${ref} type="file" accept="application/json,.json" hidden onChange=${pick} /></span>`;
+    return html`<span><button type="button" class=${p.cls || 'btn'} onClick=${function () { if (ref.current) ref.current.click(); }}>${p.label || tr('importBackup')}</button><input ref=${ref} type="file" accept="application/json,.json" hidden onChange=${pick} /></span>`;
   }
 
   /* ---------------------------------------------------------- small parts */
   function Prio(p) {
     var v = p.v || 2, on = 4 - v;
     var lab = (PRIOS.find(function (x) { return x.v === v; }) || PRIOS[1]).label;
-    return html`<span class=${'prio p' + v} title=${'Priorité ' + lab.toLowerCase()} aria-label=${'Priorité ' + lab.toLowerCase()}>
+    return html`<span class=${'prio p' + v} title=${tr('prioOf', { p: lab.toLowerCase() })} aria-label=${tr('prioOf', { p: lab.toLowerCase() })}>
       <i class=${on >= 1 ? 'on' : ''}></i><i class=${on >= 2 ? 'on' : ''}></i><i class=${on >= 3 ? 'on' : ''}></i></span>`;
   }
 
@@ -577,7 +591,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     var st = p.statuses.find(function (s) { return s.key === p.value; }) || { label: p.value || '?', color: '#8d96a6' };
     return html`<span class="pill" style=${{ '--c': st.color }} onClick=${function (e) { e.stopPropagation(); }} onKeyDown=${function (e) { e.stopPropagation(); }}>
       <i class="dot"></i>${st.label}<${Chev} />
-      <select aria-label="Changer le statut" value=${p.value} onChange=${function (e) { p.onChange(e.target.value); }}>
+      <select aria-label=${tr('changeStatus')} value=${p.value} onChange=${function (e) { p.onChange(e.target.value); }}>
         ${p.statuses.map(function (s) { return html`<option key=${s.key} value=${s.key}>${s.label}</option>`; })}
       </select></span>`;
   }
@@ -590,7 +604,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
       <div class="task-in" role="button" tabIndex="0" onClick=${open} onKeyDown=${function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); open(); } }}>
         <div class="t-main">
         <div class="t-top"><span class="key">${keyOf(p.project, t)}</span>${t.step ? html`<span class="step">${t.step}</span>` : null}<span class="sp"></span><${Prio} v=${t.priority} /></div>
-        <div class="t-title">${t.title || 'Sans titre'}</div>
+        <div class="t-title">${t.title || tr('untitled')}</div>
         <div class="t-bot">
           ${t.category ? html`<span class="cat">${t.category}</span>` : null}
           ${t.step ? html`<span class="step-d">${t.step}</span>` : null}
@@ -615,7 +629,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     }, [onClose]);
     return html`<div class="ov" onClick=${function (e) { if (e.target === e.currentTarget) onClose(); }}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label=${p.label || p.title} onPaste=${p.onPaste}>
-        <div class="sheet-h">${p.head || html`<b>${p.title}</b>`}<span class="sp"></span><button class="icon" type="button" onClick=${onClose} aria-label="Fermer"><${IcX} /></button></div>
+        <div class="sheet-h">${p.head || html`<b>${p.title}</b>`}<span class="sp"></span><button class="icon" type="button" onClick=${onClose} aria-label=${tr('close')}><${IcX} /></button></div>
         <div class="sheet-b">${p.children}</div>
         ${p.footer ? html`<div class="sheet-f">${p.footer}</div>` : null}
       </div></div>`;
@@ -655,14 +669,14 @@ textarea.input { resize: vertical; line-height: 1.5; }
     async function addFiles(list) {
       var files = Array.prototype.filter.call(list || [], function (f) { return f && /^image\//.test(f.type); });
       if (!files.length) return;
-      if (!p.canImages) { p.toast('Les images ne sont pas disponibles dans cette vue.', true); return; }
+      if (!p.canImages) { p.toast(tr('imgUnavailable'), true); return; }
       setUploading(function (n) { return n + files.length; });
       for (const f of files) {
         try {
           const im = await p.api.uploadImage(f);
           fresh.current.push(im.id);
           setT(function (o) { return Object.assign({}, o, { images: (o.images || []).concat([im]) }); });
-        } catch (e) { p.toast('Image non ajoutée : ' + errMsg(e), true); }
+        } catch (e) { p.toast(tr('imgNotAdded') + errMsg(e), true); }
         finally { setUploading(function (n) { return n - 1; }); }
       }
     }
@@ -676,9 +690,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
     function removeImage(id) { setT(function (o) { return Object.assign({}, o, { images: (o.images || []).filter(function (x) { return x.id !== id; }) }); }); }
     function close() { fresh.current.forEach(function (id) { p.api.deleteImage(id); }); fresh.current = []; p.onClose(); }
     function save() {
-      if (uploading) { p.toast('Attends la fin de l’envoi des images.', true); return; }
+      if (uploading) { p.toast(tr('waitUpload'), true); return; }
       var o = Object.assign({}, t, { title: (t.title || '').trim(), category: (t.category || '').trim(), step: (t.step || '').trim() });
-      if (!o.title) { p.toast('Donne un titre à la tâche.', true); return; }
+      if (!o.title) { p.toast(tr('needTitle'), true); return; }
       var keep = {}; (o.images || []).forEach(function (x) { keep[x.id] = 1; });
       var removed = (p.task.images || []).map(function (x) { return x.id; }).concat(fresh.current).filter(function (id) { return !keep[id]; });
       p.onSave(o, removed);
@@ -688,38 +702,38 @@ textarea.input { resize: vertical; line-height: 1.5; }
       p.onDelete(t, uniq(ids));
     }
     /* En création, fermer par erreur (Échap, clic à côté, croix) ne jette rien : ça arme seulement l'annulation. */
-    function askCancel() { if (!armed) { setArmed(true); p.toast('Touche « Confirmer l’annulation » pour abandonner cette tâche.'); } }
+    function askCancel() { if (!armed) { setArmed(true); p.toast(tr('askCancel')); } }
     var footer = p.isNew ? html`
-      <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) close(); else setArmed(true); }}>${armed ? 'Confirmer l’annulation' : 'Annuler'}</button>
-      ${armed ? html`<button type="button" class="linkbtn" onClick=${function () { setArmed(false); }}>Continuer</button>` : null}
+      <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) close(); else setArmed(true); }}>${armed ? tr('confirmCancel') : tr('cancel')}</button>
+      ${armed ? html`<button type="button" class="linkbtn" onClick=${function () { setArmed(false); }}>${tr('keepEditing')}</button>` : null}
       <span class="sp"></span>
-      <button type="button" class="btn primary" onClick=${save}>Créer la tâche</button>` : html`
-      <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) del(); else setArmed(true); }}>${armed ? 'Confirmer la suppression' : 'Supprimer'}</button>
+      <button type="button" class="btn primary" onClick=${save}>${tr('createTask')}</button>` : html`
+      <button type="button" class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) del(); else setArmed(true); }}>${armed ? tr('confirmDelete') : tr('delete')}</button>
       <span class="sp"></span>
-      <button type="button" class="btn" onClick=${close}>Annuler</button>
-      <button type="button" class="btn primary" onClick=${save}>Enregistrer</button>`;
-    var head = html`<span class="key">${keyOf(p.project, t)}</span><b>${p.isNew ? 'Nouvelle tâche' : 'Tâche'}</b>`;
-    return html`<${Sheet} head=${head} label=${p.isNew ? 'Créer une tâche' : 'Modifier la tâche'} onClose=${zoom ? function () {} : p.isNew ? askCancel : close} onPaste=${onPaste} footer=${footer}>
-      <label class="f"><span>Titre</span><textarea id="ed-title" class="input" rows="2" autoFocus=${!!p.isNew} placeholder="Ce qu’il faut faire" value=${t.title || ''} onChange=${function (e) { set('title', e.target.value); }}></textarea></label>
-      <div class="f"><span>Statut</span><div class="stpick">
+      <button type="button" class="btn" onClick=${close}>${tr('cancel')}</button>
+      <button type="button" class="btn primary" onClick=${save}>${tr('save')}</button>`;
+    var head = html`<span class="key">${keyOf(p.project, t)}</span><b>${p.isNew ? tr('newTask') : tr('task')}</b>`;
+    return html`<${Sheet} head=${head} label=${p.isNew ? tr('createATask') : tr('editTask')} onClose=${zoom ? function () {} : p.isNew ? askCancel : close} onPaste=${onPaste} footer=${footer}>
+      <label class="f"><span>${tr('title')}</span><textarea id="ed-title" class="input" rows="2" autoFocus=${!!p.isNew} placeholder=${tr('titlePh')} value=${t.title || ''} onChange=${function (e) { set('title', e.target.value); }}></textarea></label>
+      <div class="f"><span>${tr('status')}</span><div class="stpick">
         ${p.statuses.map(function (st) { return html`<button key=${st.key} type="button" class="stopt" style=${{ '--c': st.color }} aria-pressed=${t.status === st.key ? 'true' : 'false'} onClick=${function () { set('status', st.key); }}><i class="dot"></i>${st.label}</button>`; })}
       </div></div>
       <div class="grid2">
-        <${Combo} id="ed-cat" label="Catégorie" value=${t.category} options=${p.cats} placeholder="3D, Blueprint, UI…" onChange=${function (v) { set('category', v); }} />
-        <${Combo} id="ed-step" label="Étape" value=${t.step} options=${p.steps} placeholder="Prototype, Contenu…" onChange=${function (v) { set('step', v); }} />
+        <${Combo} id="ed-cat" label=${tr('category')} value=${t.category} options=${p.cats} placeholder="3D, Blueprint, UI…" onChange=${function (v) { set('category', v); }} />
+        <${Combo} id="ed-step" label=${tr('step')} value=${t.step} options=${p.steps} placeholder=${tr('stepPh')} onChange=${function (v) { set('step', v); }} />
       </div>
-      <div class="f"><span>Priorité</span><div><div class="seg">
+      <div class="f"><span>${tr('priority')}</span><div><div class="seg">
         ${PRIOS.map(function (x) { return html`<button key=${x.v} type="button" aria-pressed=${(t.priority || 2) === x.v ? 'true' : 'false'} onClick=${function () { set('priority', x.v); }}><${Prio} v=${x.v} />${x.label}</button>`; })}
       </div></div></div>
-      <label class="f"><span>Notes</span><textarea id="ed-notes" class="input" rows="5" value=${t.notes || ''} placeholder="Détails, liens, idées… Colle une image ici pour l’ajouter." onChange=${function (e) { set('notes', e.target.value); }}></textarea></label>
+      <label class="f"><span>${tr('notes')}</span><textarea id="ed-notes" class="input" rows="5" value=${t.notes || ''} placeholder=${tr('notesPh')} onChange=${function (e) { set('notes', e.target.value); }}></textarea></label>
       <div class="f"><span>Images</span>
         ${images.length || uploading || p.canImages ? html`<div class="gal">
-          ${images.map(function (im) { return html`<div key=${im.id} class="g"><img src=${imgUrl(im)} alt="" loading="lazy" onClick=${function () { setZoom(im); }} /><button type="button" class="rm" aria-label="Retirer l’image" onClick=${function () { removeImage(im.id); }}><${IcX} /></button></div>`; })}
-          ${Array.from({ length: uploading }, function (_, i) { return html`<div key=${'up' + i} class="g up">Envoi…</div>`; })}
+          ${images.map(function (im) { return html`<div key=${im.id} class="g"><img src=${imgUrl(im)} alt="" loading="lazy" onClick=${function () { setZoom(im); }} /><button type="button" class="rm" aria-label=${tr('removeImg')} onClick=${function () { removeImage(im.id); }}><${IcX} /></button></div>`; })}
+          ${Array.from({ length: uploading }, function (_, i) { return html`<div key=${'up' + i} class="g up">${tr('uploading')}</div>`; })}
           ${p.canImages ? html`<button type="button" class="g add" onClick=${function () { if (fileRef.current) fileRef.current.click(); }}>+ Image</button>` : null}
         </div>` : null}
         <input ref=${fileRef} type="file" accept="image/*" multiple hidden onChange=${function (e) { addFiles(e.target.files); e.target.value = ''; }} />
-        <p class="hint" style=${{ margin: 0 }}>${p.canImages ? 'Copie une image (Procreate, Photos, capture…) puis colle-la dans la fiche, ou ajoute-la avec le bouton. La première image s’affiche sur la tâche.' : 'Les images ne sont pas disponibles dans cette vue.'}</p>
+        <p class="hint" style=${{ margin: 0 }}>${p.canImages ? tr('imgHint') : tr('imgUnavailable')}</p>
       </div>
       ${zoom ? html`<${Lightbox} im=${zoom} onClose=${function () { setZoom(null); }} />` : null}
     <//>`;
@@ -746,17 +760,17 @@ textarea.input { resize: vertical; line-height: 1.5; }
     var custom = PALETTE.indexOf(st.color) < 0;
     function commit() { var v = label.trim(); if (v && v !== st.label) p.onChange(Object.assign({}, st, { label: v })); else setLabel(st.label); }
     return html`<div class="strow">
-      <button type="button" class="dotbtn" style=${{ '--c': shown }} aria-expanded=${open ? 'true' : 'false'} aria-label=${'Couleur de ' + st.label} onClick=${function () { setOpen(!open); }}><i class="dot"></i></button>
-      <input id=${'st-' + st.key} class="input" value=${label} onChange=${function (e) { setLabel(e.target.value); }} onBlur=${commit} onKeyDown=${function (e) { if (e.key === 'Enter') e.target.blur(); }} aria-label="Nom du statut" />
+      <button type="button" class="dotbtn" style=${{ '--c': shown }} aria-expanded=${open ? 'true' : 'false'} aria-label=${tr('colorOf', { s: st.label })} onClick=${function () { setOpen(!open); }}><i class="dot"></i></button>
+      <input id=${'st-' + st.key} class="input" value=${label} onChange=${function (e) { setLabel(e.target.value); }} onBlur=${commit} onKeyDown=${function (e) { if (e.key === 'Enter') e.target.blur(); }} aria-label=${tr('statusName')} />
       <div class="acts">
-        <button type="button" class="icon" aria-label="Monter" disabled=${p.first} onClick=${function () { p.onMove(-1); }}><${IcUp} /></button>
-        <button type="button" class="icon" aria-label="Descendre" disabled=${p.last} onClick=${function () { p.onMove(1); }}><${IcDown} /></button>
-        <button type="button" class="icon" aria-label="Supprimer le statut" title=${p.used ? 'Utilisé par ' + p.used + ' tâche(s)' : 'Supprimer'} disabled=${!!p.used || p.only} onClick=${p.onDelete}><${IcX} /></button>
+        <button type="button" class="icon" aria-label=${tr('moveUp')} disabled=${p.first} onClick=${function () { p.onMove(-1); }}><${IcUp} /></button>
+        <button type="button" class="icon" aria-label=${tr('moveDown')} disabled=${p.last} onClick=${function () { p.onMove(1); }}><${IcDown} /></button>
+        <button type="button" class="icon" aria-label=${tr('deleteStatus')} title=${p.used ? tr('usedBy', { n: p.used }) : tr('delete')} disabled=${!!p.used || p.only} onClick=${p.onDelete}><${IcX} /></button>
       </div>
-      ${open ? html`<div class="swatches">${PALETTE.map(function (c) { return html`<button key=${c} type="button" style=${{ '--c': c }} aria-label=${'Couleur ' + c} aria-pressed=${c === st.color ? 'true' : 'false'} onClick=${function () { p.onChange(Object.assign({}, st, { color: c })); }}></button>`; })}
-        <label class="wheel" style=${{ '--c': shown }} aria-pressed=${custom || preview ? 'true' : 'false'} title="Couleur personnalisée"><i></i><input ref=${wheelRef} type="color" aria-label="Couleur personnalisée" value=${shown} onChange=${function (e) { setPreview(e.target.value); }} /></label>
+      ${open ? html`<div class="swatches">${PALETTE.map(function (c) { return html`<button key=${c} type="button" style=${{ '--c': c }} aria-label=${tr('colorN', { c: c })} aria-pressed=${c === st.color ? 'true' : 'false'} onClick=${function () { p.onChange(Object.assign({}, st, { color: c })); }}></button>`; })}
+        <label class="wheel" style=${{ '--c': shown }} aria-pressed=${custom || preview ? 'true' : 'false'} title=${tr('customColor')}><i></i><input ref=${wheelRef} type="color" aria-label=${tr('customColor')} value=${shown} onChange=${function (e) { setPreview(e.target.value); }} /></label>
       </div>` : null}
-      <div class="kindsel">Compte comme <div class="seg">${KINDS.map(function (k) { return html`<button key=${k.v} type="button" aria-pressed=${st.kind === k.v ? 'true' : 'false'} onClick=${function () { p.onChange(Object.assign({}, st, { kind: k.v })); }}>${k.label}</button>`; })}</div></div>
+      <div class="kindsel">${tr('countsAs')} <div class="seg">${KINDS.map(function (k) { return html`<button key=${k.v} type="button" aria-pressed=${st.kind === k.v ? 'true' : 'false'} onClick=${function () { p.onChange(Object.assign({}, st, { kind: k.v })); }}>${k.label}</button>`; })}</div></div>
     </div>`;
   }
 
@@ -780,37 +794,37 @@ textarea.input { resize: vertical; line-height: 1.5; }
     function add() {
       var used = p.statuses.map(function (s) { return s.color; });
       var color = PALETTE.find(function (c) { return used.indexOf(c) < 0; }) || PALETTE[0];
-      setList(p.statuses.concat([{ key: uid('s'), label: 'NOUVEAU STATUT', color: color, kind: 'open' }]));
+      setList(p.statuses.concat([{ key: uid('s'), label: tr('newStatus'), color: color, kind: 'open' }]));
     }
     async function removeProject() {
       setBusy(true);
       try { await p.deleteProject(pr); } finally { setBusy(false); }
     }
-    return html`<${Sheet} title="Réglages" onClose=${p.onClose}>
-      ${pr ? html`<h3 class="section-t">Projet</h3>
+    return html`<${Sheet} title=${tr('settings')} onClose=${p.onClose}>
+      ${pr ? html`<h3 class="section-t">${tr('project')}</h3>
       <div class="grid2">
-        <label class="f"><span>Nom</span><input id="set-name" class="input" value=${name} onChange=${function (e) { setName(e.target.value); }} onBlur=${commitProject} /></label>
-        <label class="f"><span>Préfixe des tâches</span><input id="set-key" class="input" value=${key} maxLength="6" onChange=${function (e) { setKey(cleanKey(e.target.value)); }} onBlur=${commitProject} /></label>
+        <label class="f"><span>${tr('name')}</span><input id="set-name" class="input" value=${name} onChange=${function (e) { setName(e.target.value); }} onBlur=${commitProject} /></label>
+        <label class="f"><span>${tr('taskPrefix')}</span><input id="set-key" class="input" value=${key} maxLength="6" onChange=${function (e) { setKey(cleanKey(e.target.value)); }} onBlur=${commitProject} /></label>
       </div>
       <div class="divider"></div>` : null}
-      <h3 class="section-t">Statuts</h3>
-      <p class="hint">Communs à tous tes projets. « Compte comme » règle la barre de progression : Terminé la remplit, Écarté sort la tâche du calcul.</p>
+      <h3 class="section-t">${tr('statuses')}</h3>
+      <p class="hint">${tr('statusesHint')}</p>
       ${p.statuses.map(function (st, i) {
         return html`<${StatusRow} key=${st.key} st=${st} first=${i === 0} last=${i === p.statuses.length - 1} used=${usage[st.key] || 0} only=${p.statuses.length < 2}
           onChange=${function (n) { change(i, n); }} onMove=${function (dir) { move(i, dir); }} onDelete=${function () { del(i); }} />`;
       })}
-      <div><button type="button" class="btn" onClick=${add}>Ajouter un statut</button></div>
+      <div><button type="button" class="btn" onClick=${add}>${tr('addStatus')}</button></div>
       ${p.local && !window.claude ? html`<div class="divider"></div>
-      <h3 class="section-t">Sauvegarde</h3>
-      <p class="hint">Tes tâches sont enregistrées dans ce navigateur. Exporte un fichier pour les garder à l’abri, les passer sur un autre appareil ou les partager. L’import ajoute les tâches du fichier à celles déjà présentes.</p>
+      <h3 class="section-t">${tr('backup')}</h3>
+      <p class="hint">${tr('backupHint')}</p>
       <div class="row2">
-        <button type="button" class="btn" onClick=${async function () { try { downloadJson(await p.api.exportAll(), 'suivi-prod-' + new Date().toISOString().slice(0, 10) + '.json'); } catch (e) { p.toast('Export impossible : ' + errMsg(e), true); } }}>Exporter tout</button>
+        <button type="button" class="btn" onClick=${async function () { try { downloadJson(await p.api.exportAll(), 'suivi-prod-' + new Date().toISOString().slice(0, 10) + '.json'); } catch (e) { p.toast(tr('exportFail') + errMsg(e), true); } }}>${tr('exportAll')}</button>
         <${ImportButton} api=${p.api} toast=${p.toast} />
       </div>` : null}
       ${pr ? html`<div class="divider"></div>
-      <h3 class="section-t">Zone sensible</h3>
-      <div class="row2"><button type="button" disabled=${busy} class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) removeProject(); else setArmed(true); }}>${busy ? 'Suppression…' : armed ? 'Confirmer : supprimer « ' + pr.name + ' » et ses ' + p.taskCount + ' tâches' : 'Supprimer ce projet'}</button>
-      ${armed && !busy ? html`<button type="button" class="linkbtn" onClick=${function () { setArmed(false); }}>Annuler</button>` : null}</div>` : null}
+      <h3 class="section-t">${tr('danger')}</h3>
+      <div class="row2"><button type="button" disabled=${busy} class=${'btn danger' + (armed ? ' armed' : '')} onClick=${function () { if (armed) removeProject(); else setArmed(true); }}>${busy ? tr('deleting') : armed ? tr('confirmDelProject', { p: pr.name, n: p.taskCount }) : tr('deleteProject')}</button>
+      ${armed && !busy ? html`<button type="button" class="linkbtn" onClick=${function () { setArmed(false); }}>${tr('cancel')}</button>` : null}</div>` : null}
     <//>`;
   }
 
@@ -822,19 +836,23 @@ textarea.input { resize: vertical; line-height: 1.5; }
     function submit(e) { e.preventDefault(); if (!name.trim()) return; p.onCreate(name.trim(), cleanKey(k) || 'PRJ'); }
     var form = html`<form class="f" style=${{ gap: '14px' }} onSubmit=${submit}>
       <div class="grid2">
-        <label class="f"><span>Nom du projet</span><input id="np-name" class="input" autoFocus value=${name} placeholder="Mon projet" onChange=${function (e) { setName(e.target.value); }} /></label>
-        <label class="f"><span>Préfixe</span><input id="np-key" class="input" value=${k} maxLength="6" onChange=${function (e) { setTouched(true); setKey(cleanKey(e.target.value)); }} /></label>
+        <label class="f"><span>${tr('projectName')}</span><input id="np-name" class="input" autoFocus value=${name} placeholder=${tr('myProject')} onChange=${function (e) { setName(e.target.value); }} /></label>
+        <label class="f"><span>${tr('prefix')}</span><input id="np-key" class="input" value=${k} maxLength="6" onChange=${function (e) { setTouched(true); setKey(cleanKey(e.target.value)); }} /></label>
       </div>
-      <p class="hint" style=${{ margin: 0 }}>Les tâches seront numérotées ${(cleanKey(k) || 'PRJ')}-1, ${(cleanKey(k) || 'PRJ')}-2…</p>
-      <div><button class="btn primary" type="submit" disabled=${!name.trim()}>Créer le projet</button></div>
+      <p class="hint" style=${{ margin: 0 }}>${tr('numberedAs', { k: cleanKey(k) || 'PRJ' })}</p>
+      <div><button class="btn primary" type="submit" disabled=${!name.trim()}>${tr('createProject')}</button></div>
     </form>`;
-    if (p.inline) return html`<div class="empty" style=${{ justifyItems: 'stretch', textAlign: 'left' }}><b>Crée ton premier projet</b>${form}${p.importer || null}</div>`;
-    return html`<${Sheet} title="Nouveau projet" onClose=${p.onClose}>${form}<//>`;
+    if (p.inline) return html`<div class="empty" style=${{ justifyItems: 'stretch', textAlign: 'left' }}><b>${tr('firstProject')}</b>${form}${p.importer || null}</div>`;
+    return html`<${Sheet} title=${tr('newProject')} onClose=${p.onClose}>${form}<//>`;
   }
 
   /* ---------------------------------------------------------- app */
   function App() {
     var S = useStore();
+    var lg = useState(LANG), lang = lg[0], setLang = lg[1];
+    useEffect(function () { try { document.documentElement.lang = lang; } catch (e) {} }, [lang]);
+    function switchLang() { var n = LANG === 'fr' ? 'en' : 'fr'; LANG = n; lsSet('pt.lang', n); setLang(n); }
+    var langBtn = html`<button type="button" class="langbtn" onClick=${switchLang} aria-label=${lang === 'fr' ? 'Switch to English' : 'Passer en français'} title=${lang === 'fr' ? 'English' : 'Français'}>${lang === 'fr' ? 'FR' : 'EN'}<span class="other">/ ${lang === 'fr' ? 'EN' : 'FR'}</span></button>`;
     var statuses = S.statuses;
     var stMap = useMemo(function () { var m = {}; statuses.forEach(function (s) { m[s.key] = s; }); return m; }, [statuses]);
     function stOf(k) { return stMap[k] || { key: k, label: k || '?', color: '#8d96a6', kind: 'open' }; }
@@ -858,7 +876,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
     var tt = useState(null), toast = tt[0], setToast = tt[1];
     var toastTimer = useRef(null);
     function say(msg, err) { setToast({ msg: msg, err: !!err }); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(function () { setToast(null); }, err ? 4200 : 2400); }
-    async function guard(fn, okMsg) { try { await fn(); if (okMsg) say(okMsg); return true; } catch (e) { say('Impossible d’enregistrer : ' + errMsg(e), true); return false; } }
+    async function guard(fn, okMsg) { try { await fn(); if (okMsg) say(okMsg); return true; } catch (e) { say(tr('saveFail') + errMsg(e), true); return false; } }
 
     var ptasks = useMemo(function () { return (S.tasks || []).filter(function (t) { return t.projectId === pid; }); }, [S.tasks, pid]);
     var cats = useMemo(function () { return uniq(ptasks.map(function (t) { return t.category; })).sort(function (a, b) { return a.localeCompare(b, 'fr'); }); }, [ptasks]);
@@ -920,7 +938,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
       if (await guard(function () { return S.api.saveTask(t); })) {
         setDraft('');
         var hidden = (ui.prio.length && ui.prio.indexOf(2) < 0) || (ui.st.length && ui.st.indexOf(t.status) < 0) || (ui.cat.length && ui.cat.indexOf(t.category) < 0) || (ui.step.length && ui.step.indexOf(t.step) < 0) || (ui.q || '').trim();
-        say(hidden ? keyOf(project, t) + ' ajoutée (masquée par les filtres)' : keyOf(project, t) + ' ajoutée');
+        say(tr(hidden ? 'addedHidden' : 'added', { k: keyOf(project, t) }));
       }
     }
     function setStatus(t, v) { if (t.status !== v) guard(function () { return S.api.saveTask(Object.assign({}, t, { status: v })); }); }
@@ -934,19 +952,19 @@ textarea.input { resize: vertical; line-height: 1.5; }
     async function saveEdit(t, removed) {
       var isNew = editNew;
       if (isNew) t = Object.assign({}, t, { num: nextNum(), order: nextOrder(), createdAt: nowIso() });
-      if (await guard(function () { return S.api.saveTask(t); }, isNew ? keyOf(project, t) + ' créée' : 'Tâche enregistrée')) { if (isNew) setDraft(''); closeEditor(); dropImages(removed); }
+      if (await guard(function () { return S.api.saveTask(t); }, isNew ? tr('created', { k: keyOf(project, t) }) : tr('taskSaved'))) { if (isNew) setDraft(''); closeEditor(); dropImages(removed); }
     }
-    async function deleteTask(t, ids) { if (await guard(function () { return S.api.deleteTask(t.id); }, keyOf(project, t) + ' supprimée')) { setEditing(null); dropImages(ids); } }
+    async function deleteTask(t, ids) { if (await guard(function () { return S.api.deleteTask(t.id); }, tr('deleted', { k: keyOf(project, t) }))) { setEditing(null); dropImages(ids); } }
     async function createProject(name, key) {
       var p = { id: uid('p'), name: name, key: key, order: projects.length, createdAt: nowIso() };
-      if (await guard(function () { return S.api.saveProject(p); }, 'Projet « ' + name + ' » créé')) { setCurId(p.id); setShowNew(false); }
+      if (await guard(function () { return S.api.saveProject(p); }, tr('projectCreated', { p: name }))) { setCurId(p.id); setShowNew(false); }
     }
     async function deleteProject(pr) {
       var list = (S.tasks || []).filter(function (t) { return t.projectId === pr.id; });
       var ok = await guard(async function () {
         for (var i = 0; i < list.length; i++) { await S.api.deleteTask(list[i].id); dropImages((list[i].images || []).map(function (x) { return x.id; })); }
         await S.api.deleteProject(pr.id);
-      }, 'Projet supprimé');
+      }, tr('projectDeleted'));
       if (ok) { setShowSettings(false); setCurId(null); }
     }
 
@@ -954,34 +972,38 @@ textarea.input { resize: vertical; line-height: 1.5; }
     useDragScroll(boardRef, S.ready && !!project && ui.view === 'board' && ptasks.length > 0);
 
     /* ---------- render */
-    if (!S.ready) return html`<div class="wrap" style=${{ paddingTop: '24px' }}><p class="muted">Chargement du suivi…</p></div>`;
+    if (!S.ready) return html`<div class="wrap" style=${{ paddingTop: '24px' }}><p class="muted">${tr('loading')}</p></div>`;
 
-    var banner = S.local && window.claude ? html`<div class="banner">Tes tâches sont enregistrées dans ce navigateur seulement.</div>` : null;
-    var importer = S.local ? html`<div class="row2"><span class="muted">Tu as une sauvegarde ?</span><${ImportButton} api=${S.api} toast=${say} cls="linkbtn" label="Importer un fichier" /></div>` : null;
+    var banner = S.local && window.claude ? html`<div class="banner">${tr('localOnly')}</div>` : null;
+    var importer = S.local ? html`<div class="row2"><span class="muted">${tr('haveBackup')}</span><${ImportButton} api=${S.api} toast=${say} cls="linkbtn" label=${tr('importFile')} /></div>` : null;
 
-    if (!project) return html`<div class="wrap" style=${{ paddingTop: '24px' }}>${banner}<${NewProject} inline=${true} onCreate=${createProject} importer=${importer} />${toast ? html`<div class=${'toast' + (toast.err ? ' err' : '')} role="status">${toast.msg}</div>` : null}</div>`;
+    if (!project) return html`<${React.Fragment}><header class="bar"><div class="bar-in">
+        <div class="proj"><span class="eyebrow">${tr('appName')}</span><span class="projsel" style=${{ cursor: 'default' }}><span class="pname">Suivi de prod</span></span></div>
+        <div class="bar-actions">${langBtn}<${ThemeSwitch} /></div>
+      </div></header><div class="wrap" style=${{ paddingTop: '24px' }}>${banner}<${NewProject} inline=${true} onCreate=${createProject} importer=${importer} />${toast ? html`<div class=${'toast' + (toast.err ? ' err' : '')} role="status">${toast.msg}</div>` : null}</div><//>`;
 
     var bar = html`<header class="bar"><div class="bar-in">
       <div class="proj">
-        <span class="eyebrow">Suivi de production</span>
+        <span class="eyebrow">${tr('appName')}</span>
         <label class="projsel"><span class="pname">${project.name}</span><span class="pkey">${project.key}</span><${Chev} />
-          <select id="proj-select" aria-label="Changer de projet" value=${pid} onChange=${function (e) { if (e.target.value === '__new') setShowNew(true); else setCurId(e.target.value); }}>
+          <select id="proj-select" aria-label=${tr('switchProject')} value=${pid} onChange=${function (e) { if (e.target.value === '__new') setShowNew(true); else setCurId(e.target.value); }}>
             ${projects.map(function (p) { return html`<option key=${p.id} value=${p.id}>${p.name}</option>`; })}
-            <option value="__new">+ Nouveau projet…</option>
+            <option value="__new">${tr('newProjectOpt')}</option>
           </select></label>
       </div>
       <div class="bar-actions">
-        <div class="seg" role="group" aria-label="Affichage">
-          <button type="button" aria-pressed=${ui.view === 'list' ? 'true' : 'false'} onClick=${function () { patch({ view: 'list' }); }}><${IcList} /><span class="lbl">Liste</span></button>
-          <button type="button" aria-pressed=${ui.view === 'board' ? 'true' : 'false'} onClick=${function () { patch({ view: 'board' }); }}><${IcBoard} /><span class="lbl">Tableau</span></button>
+        <div class="seg" role="group" aria-label=${tr('view')}>
+          <button type="button" aria-pressed=${ui.view === 'list' ? 'true' : 'false'} onClick=${function () { patch({ view: 'list' }); }}><${IcList} /><span class="lbl">${tr('list')}</span></button>
+          <button type="button" aria-pressed=${ui.view === 'board' ? 'true' : 'false'} onClick=${function () { patch({ view: 'board' }); }}><${IcBoard} /><span class="lbl">${tr('board')}</span></button>
         </div>
-        <button type="button" class="icon" aria-label="Réglages" title="Réglages" onClick=${function () { setShowSettings(true); }}><${IcGear} /></button>
+        <button type="button" class="icon" aria-label=${tr('settings')} title=${tr('settings')} onClick=${function () { setShowSettings(true); }}><${IcGear} /></button>
+        ${langBtn}
         <${ThemeSwitch} />
       </div>
     </div></header>`;
 
-    var summary = html`<section class="summary" aria-label="Avancement">
-      <div class="sum-line"><span class="pct">${prog.pct} %</span><span class="txt">${prog.done} terminée${prog.done > 1 ? 's' : ''} sur ${prog.active} tâche${prog.active > 1 ? 's' : ''} à faire${ptasks.length - prog.active ? ' · ' + (ptasks.length - prog.active) + ' écartée' + (ptasks.length - prog.active > 1 ? 's' : '') : ''}</span></div>
+    var summary = html`<section class="summary" aria-label=${tr('progress')}>
+      <div class="sum-line"><span class="pct">${prog.pct} %</span><span class="txt">${sumText(prog.done, prog.active, ptasks.length - prog.active)}</span></div>
       <div class="meter" role="img" aria-label=${statuses.map(function (s) { return s.label + ' ' + (counts.st[s.key] || 0); }).join(', ')}>
         ${statuses.filter(function (s) { return counts.st[s.key]; }).map(function (s) { return html`<i key=${s.key} title=${s.label + ' : ' + counts.st[s.key]} style=${{ '--c': s.color, flexGrow: counts.st[s.key] }}></i>`; })}
       </div>
@@ -989,30 +1011,30 @@ textarea.input { resize: vertical; line-height: 1.5; }
 
     var tools = html`<section class="tools">
       <form class="add" onSubmit=${quickAdd}>
-        <input id="quick-add" value=${draft} onChange=${function (e) { setDraft(e.target.value); }} placeholder=${'Nouvelle tâche dans ' + project.name + '…'} aria-label="Nouvelle tâche" autoComplete="off" />
-        <button class="btn" type="submit" disabled=${!draft.trim()} title="Ajoute la tâche avec les réglages par défaut">Ajouter</button>
-        <button class="btn primary" type="button" onClick=${openCreate}>Créer une tâche</button>
+        <input id="quick-add" value=${draft} onChange=${function (e) { setDraft(e.target.value); }} placeholder=${tr('newTaskIn', { p: project.name })} aria-label=${tr('newTask')} autoComplete="off" />
+        <button class="btn" type="submit" disabled=${!draft.trim()} title=${tr('addDefault')}>${tr('add')}</button>
+        <button class="btn primary" type="button" onClick=${openCreate}>${tr('createATask')}</button>
       </form>
-      <div class="chips stchips" role="group" aria-label="Filtrer par statut">
+      <div class="chips stchips" role="group" aria-label=${tr('filterStatus')}>
         ${statuses.map(function (s) { var on = ui.st.indexOf(s.key) >= 0; return html`<button key=${s.key} type="button" class="chip st" style=${{ '--c': s.color }} aria-pressed=${on ? 'true' : 'false'} onClick=${function () { patch({ st: toggle(ui.st, s.key) }); }}><i class="dot"></i>${s.label}<span class="n">${counts.st[s.key] || 0}</span></button>`; })}
       </div>
       <div class="row2">
-        <input id="search" type="search" class="search" placeholder="Rechercher" value=${ui.q} onChange=${function (e) { patch({ q: e.target.value }); }} aria-label="Rechercher une tâche" />
-        <button type="button" class="chip" aria-expanded=${ui.more ? 'true' : 'false'} aria-pressed=${extraN ? 'true' : 'false'} onClick=${function () { patch({ more: !ui.more }); }}>Filtres${extraN ? html`<span class="n">${extraN}</span>` : null}<${Chev} /></button>
-        <label class="sortsel">Tri <b>${(SORTS.find(function (x) { return x.v === ui.sort; }) || SORTS[0]).label}</b><${Chev} />
-          <select id="sort" aria-label="Trier" value=${ui.sort} onChange=${function (e) { patch({ sort: e.target.value }); }}>${SORTS.map(function (x) { return html`<option key=${x.v} value=${x.v}>${x.label}</option>`; })}</select></label>
-        ${anyFilter ? html`<button type="button" class="linkbtn" onClick=${clearFilters}>Tout afficher</button>` : null}
+        <input id="search" type="search" class="search" placeholder=${tr('search')} value=${ui.q} onChange=${function (e) { patch({ q: e.target.value }); }} aria-label=${tr('searchTask')} />
+        <button type="button" class="chip" aria-expanded=${ui.more ? 'true' : 'false'} aria-pressed=${extraN ? 'true' : 'false'} onClick=${function () { patch({ more: !ui.more }); }}>${tr('filters')}${extraN ? html`<span class="n">${extraN}</span>` : null}<${Chev} /></button>
+        <label class="sortsel">${tr('sort')} <b>${(SORTS.find(function (x) { return x.v === ui.sort; }) || SORTS[0]).label}</b><${Chev} />
+          <select id="sort" aria-label=${tr('sortAria')} value=${ui.sort} onChange=${function (e) { patch({ sort: e.target.value }); }}>${SORTS.map(function (x) { return html`<option key=${x.v} value=${x.v}>${x.label}</option>`; })}</select></label>
+        ${anyFilter ? html`<button type="button" class="linkbtn" onClick=${clearFilters}>${tr('showAll')}</button>` : null}
       </div>
       ${ui.more ? html`<div class="more">
-        <div><h4>Catégorie</h4><div class="chips">${cats.length ? cats.map(function (c) { return html`<button key=${c} type="button" class="chip" aria-pressed=${ui.cat.indexOf(c) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ cat: toggle(ui.cat, c) }); }}>${c}<span class="n">${counts.cat[c]}</span></button>`; }) : html`<span class="muted">Aucune catégorie pour l’instant.</span>`}</div></div>
-        <div><h4>Étape</h4><div class="chips">${steps.length ? steps.map(function (c) { return html`<button key=${c} type="button" class="chip" aria-pressed=${ui.step.indexOf(c) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ step: toggle(ui.step, c) }); }}>${c}<span class="n">${counts.step[c]}</span></button>`; }) : html`<span class="muted">Aucune étape pour l’instant.</span>`}</div></div>
-        <div><h4>Priorité</h4><div class="chips">${PRIOS.map(function (x) { return html`<button key=${x.v} type="button" class="chip" aria-pressed=${ui.prio.indexOf(x.v) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ prio: toggle(ui.prio, x.v) }); }}><${Prio} v=${x.v} />${x.label}<span class="n">${counts.prio[x.v] || 0}</span></button>`; })}</div></div>
+        <div><h4>${tr('category')}</h4><div class="chips">${cats.length ? cats.map(function (c) { return html`<button key=${c} type="button" class="chip" aria-pressed=${ui.cat.indexOf(c) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ cat: toggle(ui.cat, c) }); }}>${c}<span class="n">${counts.cat[c]}</span></button>`; }) : html`<span class="muted">${tr('noCats')}</span>`}</div></div>
+        <div><h4>${tr('step')}</h4><div class="chips">${steps.length ? steps.map(function (c) { return html`<button key=${c} type="button" class="chip" aria-pressed=${ui.step.indexOf(c) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ step: toggle(ui.step, c) }); }}>${c}<span class="n">${counts.step[c]}</span></button>`; }) : html`<span class="muted">${tr('noSteps')}</span>`}</div></div>
+        <div><h4>${tr('priority')}</h4><div class="chips">${PRIOS.map(function (x) { return html`<button key=${x.v} type="button" class="chip" aria-pressed=${ui.prio.indexOf(x.v) >= 0 ? 'true' : 'false'} onClick=${function () { patch({ prio: toggle(ui.prio, x.v) }); }}><${Prio} v=${x.v} />${x.label}<span class="n">${counts.prio[x.v] || 0}</span></button>`; })}</div></div>
       </div>` : null}
     </section>`;
 
     var body;
     if (!ptasks.length) {
-      body = html`<div class="empty"><b>Aucune tâche pour l’instant</b><span>Écris la première dans le champ « Nouvelle tâche » au-dessus.</span></div>`;
+      body = html`<div class="empty"><b>${tr('noTasks')}</b><span>${tr('noTasksHint')}</span></div>`;
     } else if (ui.view === 'board') {
       var cols = statuses.filter(function (s) { return !ui.st.length || ui.st.indexOf(s.key) >= 0; });
       body = html`<div class="board-wrap" ref=${boardRef}><div class="board">
@@ -1020,12 +1042,12 @@ textarea.input { resize: vertical; line-height: 1.5; }
           var items = visible.filter(function (t) { return t.status === s.key; });
           return html`<section key=${s.key} class="col" style=${{ '--c': s.color }} aria-label=${s.label}>
             <div class="col-h"><i class="dot"></i>${s.label}<span class="n">${items.length}</span></div>
-            ${items.length ? items.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} board=${true} onOpen=${setEditing} onStatus=${setStatus} />`; }) : html`<div class="empty-col">Rien ici</div>`}
+            ${items.length ? items.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} board=${true} onOpen=${setEditing} onStatus=${setStatus} />`; }) : html`<div class="empty-col">${tr('emptyCol')}</div>`}
           </section>`;
         })}
       </div></div>`;
     } else if (!visible.length) {
-      body = html`<div class="empty"><b>Aucune tâche ne correspond</b><button type="button" class="btn" onClick=${clearFilters}>Tout afficher</button></div>`;
+      body = html`<div class="empty"><b>${tr('noMatch')}</b><button type="button" class="btn" onClick=${clearFilters}>${tr('showAll')}</button></div>`;
     } else {
       body = html`<div class="list">${visible.map(function (t) { return html`<${TaskCard} key=${t.id} t=${t} st=${stOf(t.status)} project=${project} statuses=${statuses} onOpen=${setEditing} onStatus=${setStatus} />`; })}</div>`;
     }
@@ -1040,7 +1062,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
       </main>
       ${editing ? html`<${Editor} key=${editing.id} isNew=${editNew} task=${editing} project=${project} statuses=${statuses} cats=${cats} steps=${steps} toast=${say} api=${S.api} canImages=${S.canImages} onSave=${saveEdit} onDelete=${deleteTask} onClose=${closeEditor} />` : null}
       ${showSettings ? html`<${Settings} local=${S.local} api=${S.api} toast=${say} project=${project} statuses=${statuses} allTasks=${S.tasks} taskCount=${ptasks.length}
-          saveProject=${function (p) { guard(function () { return S.api.saveProject(p); }, 'Projet mis à jour'); }}
+          saveProject=${function (p) { guard(function () { return S.api.saveProject(p); }, tr('projectUpdated')); }}
           saveStatuses=${function (l) { guard(function () { return S.api.saveStatuses(l); }); }}
           deleteProject=${deleteProject} onClose=${function () { setShowSettings(false); }} />` : null}
       ${showNew ? html`<${NewProject} onCreate=${createProject} onClose=${function () { setShowNew(false); }} />` : null}

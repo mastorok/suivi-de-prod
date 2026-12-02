@@ -13,13 +13,12 @@ A simple, clean production tracker in the spirit of Jira or Notion, packed into 
 - **Custom statuses**: name, colour (palette or colour wheel), order, and how each one counts towards progress.
 - **Combined filters**: status, category, stage, priority and search. Four sort orders: plan order, priority, status, recently updated.
 - **Two views**: a list, or a board with one column per status (click and drag to scroll with a mouse).
-- **Quick add or full form**: type a name and press *Ajouter*, or open *Créer une tâche* to fill in every field first.
+- **Quick add or full form**: type a name and press *Add*, or open *Create a task* to fill in every field first.
 - **Images**: paste an image into a task; the first one shows as a thumbnail.
 - **Progress bar** for the whole project.
+- **English or French**: the FR / EN button in the top bar switches the interface; it starts in your browser's language.
 - **Light / dark mode** with the switch in the top-right corner.
 - Built for phones as much as for desktop.
-
-The interface is in French for now.
 
 ## Getting started
 
@@ -27,15 +26,15 @@ The interface is in French for now.
 2. Create your first project, then add tasks with the field at the top.
 3. On iPhone or iPad: in Safari, Share → *Add to Home Screen* to open it like an app.
 
-To see a filled-in example: open the page, click *Importer un fichier* and pick [`docs/exemple.json`](docs/exemple.json).
+To see a filled-in example: open the page, click *Import a file* and pick [`docs/exemple.json`](docs/exemple.json).
 
 ## Where is my data?
 
 Everything stays **in your browser** (localStorage for tasks, IndexedDB for images). Nothing is sent anywhere.
 
 - Each browser and each device keeps its own copy.
-- Clearing the site's data deletes your tasks, so use **Réglages → Exporter tout** from time to time.
-- **Importer** adds the tasks from an exported file to the ones already there. It is also the easiest way to hand a board to someone else.
+- Clearing the site's data deletes your tasks, so use **Settings → Export all** from time to time.
+- **Import** adds the tasks from an exported file to the ones already there. It is also the easiest way to hand a board to someone else.
 
 The page loads React and its fonts from public CDNs (jsDelivr, Google Fonts), so it needs a connection the first time it loads.
 
@@ -45,7 +44,8 @@ Everything lives in `index.html`:
 
 - default statuses: `DEFAULT_STATUSES`;
 - the palette offered for new statuses: `PALETTE`;
-- interface colours: the CSS variables in the `:root` block at the top of the file.
+- interface colours: the CSS variables in the `:root` block at the top of the file;
+- interface text: the `I18N` object (`fr` and `en`), where another language can be added.
 
 ## License
 
